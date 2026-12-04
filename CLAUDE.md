@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-ระบบลงทะเบียนชุมนุมโรงเรียน (นักเรียน ~2,500 คน, รอบละ ~450 concurrent) แผนเต็ม สถาปัตยกรรม data model และ roadmap อยู่ใน [README.md](README.md) อ่านก่อนเริ่มงานทุกครั้ง รายละเอียดเฉพาะเรื่องอยู่ใน `docs/` อ่านเมื่องานแตะเรื่องนั้น: [excel.md](docs/excel.md) (import/export Excel และ PDF), [security.md](docs/security.md), [operations.md](docs/operations.md) (image, compose production, backup/restore, env, คิวในวันลงทะเบียน, dependency audit) ไฟล์นี้เก็บเฉพาะกติกาการทำงานที่ต้องไม่หลุด
+ระบบลงทะเบียนชุมนุมโรงเรียน (นักเรียน ~2,500 คน, รอบละ ~450 concurrent) แผนเต็ม สถาปัตยกรรม data model และ roadmap อยู่ใน [README.md](README.md) อ่านก่อนเริ่มงานทุกครั้ง รายละเอียดเฉพาะเรื่องอยู่ใน `docs/` อ่านเมื่องานแตะเรื่องนั้น: [excel.md](docs/excel.md) (import/export Excel และ PDF), [security.md](docs/security.md), [operations.md](docs/operations.md) (image, compose production, backup/restore, env, คิวในวันลงทะเบียน, dependency audit), [go-migration.md](docs/go-migration.md) (แผนร่างย้าย api เป็น Go ทำก่อน O4/O5 ระหว่างย้าย Tech Stack ด้านล่างยังเป็นของระบบ Node จนถึง cutover) ไฟล์นี้เก็บเฉพาะกติกาการทำงานที่ต้องไม่หลุด
 
 **สถานะ:** Phase 4 เสร็จแล้ว งานโค้ดครบ เหลือเฉพาะ O4 runbook EC2 + DNS → O5 + Q6 load test ที่รอเครื่อง EC2: ตัดหน้า "ประวัติของฉัน" (admin ดูที่ `/admin/events` ได้อยู่แล้ว) และ teacher login ออก P3 ข้อความแจ้งนักเรียนเมื่อ admin จัดให้/ย้าย/นำออกจากชุมนุมหรือรายชื่อรอเสร็จ (`adminChange` ในคำตอบของนักเรียนทุกตัว จาก event ล่าสุดในรอบ ไม่มีตัวตนของ admin: `findAdminChange` ใน `apps/api/src/services/student-round.ts`, `adminChangeAfter` ใน `registrations.ts`, `apps/web/src/pages/student/AdminChangeNotice.tsx`) P4 ทบทวน UX แล้ว ชุดแก้เล็ก P4a เสร็จ (นักเรียน login แล้วไป `/student/clubs` ผ่าน `landingPathFor`, ข้อความคิวจบตาม registration, `CardTitle` เป็น `h2` โดยปริยาย (`as="h1"` เฉพาะหน้าที่เป็นการ์ดเดียว), ปุ่มยืนยันที่ทำให้เสียของใช้ variant `destructive` (`destructive` prop ของ `WritePanel`/`ConfirmPanel`), `--input` ≥ 3:1, `Table` เป็น `relative`) และ P4b หน้านักเรียนบนมือถือเสร็จ (ค้นหา/กรอง "ยังรับ" ฝั่ง client ใน `/student/clubs`: `club-filter.ts`, `ClubFilterBar.tsx` ประกาศจำนวนเฉพาะตอนนักเรียนเปลี่ยนตัวกรอง; header บนมือถือสองแถวพร้อมปุ่ม "บัญชี" ใน `AppLayout.tsx`; `useWakeLock` ใน `apps/web/src/lib/wake-lock.ts` ระหว่างถือ ticket ที่ยังใช้ได้ ต้องยืนยันบนมือถือจริงตอน O5; ปุ่มทุกตัว `min-h-11` บนจอแคบ) และ P4c หน้า admin กับ accessibility เสร็จ (แผงที่เปิดใต้ตารางเลื่อนมาให้เห็นและ focus หัวข้อ `useRevealPanel`, focus กลับปุ่มที่เปิด `useReturnFocus`, กล่องยืนยันรับ focus/ปิดด้วย Escape `useConfirmationFocus` ใน `apps/web/src/lib/panel-focus.ts`; `ConfirmPanel` ย้ายไป `apps/web/src/components/`; ช่องรหัสผ่านมีปุ่มแสดง/ซ่อน `PasswordInput.tsx`) Phase 3 เสร็จแล้ว ยกเว้น Q6 (load test บน EC2 พร้อม O5): API ของคิว (Q1: `/api/student/queue` join/heartbeat/done/GET, `apps/api/src/services/queue.ts`, `routes/student-queue.ts`, `packages/shared/src/queue.ts`) หน้ารอคิวที่ `/student/clubs` (Q3: `apps/web/src/pages/student/QueueGate.tsx`, `queue-ui.ts`) บังคับ ticket ที่ `/clubs` และการเขียนที่เอาที่นั่ง (Q2: `requireAdmittedTicket`, `403 queue_required` หน้าผลของฉันส่ง heartbeat ให้ เทสต์ API ที่ลง/เปลี่ยน/อ่าน `/clubs` ต้องเข้าคิวก่อนด้วย `takeTurn`/`admitStudents` ใน `apps/api/test/support/queue.ts`) หน้า admin ของคิวและรอบที่ไม่มีคิว `max_active` = NULL (Q4: join/heartbeat ตอบ `409 queue_off`) และ E2E ของการแก้คิวโดย admin กับเอกสารวันลงทะเบียน (Q5: `e2e/tests/queue-admin.spec.ts` รอบ ม.6 ของตัวเอง, [operations.md](docs/operations.md#คิวในวันลงทะเบียน)) ต่อไป O4 runbook EC2 + DNS แล้ว O5 + Q6 load test บนเครื่องจริง Phase 2 เสร็จแล้ว: API เปลี่ยนชุมนุมแบบ atomic (`changeRegistration`) API waitlist ของนักเรียน (เข้า/ออก + promote engine หลังยกเลิก เปลี่ยนชุมนุม admin แก้จำนวนรับ และยืนยัน import, `apps/api/src/services/waitlist.ts`, `waitlist-promote.ts`) API admin ดูรายชื่อ/เพิ่ม/ย้าย/ลบนักเรียนแทน (PR 3a, `apps/api/src/services/club-members.ts`) และ API admin ดู/ลบรายชื่อรอ กับ event log (PR 3b, `club-waitlist.ts`, `event-log.ts`) หน้าเว็บนักเรียนย้ายชุมนุม/เข้า-ออกรายชื่อรอ/แจ้งได้ที่จาก polling (PR 4, `apps/web/src/pages/student/`) หน้าเว็บ admin ดูรายชื่อสมาชิก/รายชื่อรอ เพิ่ม/ย้าย/นำออกแทนจากปุ่ม "รายชื่อ" ใน `/admin/clubs` (PR 5a, `apps/web/src/pages/admin-clubs/ClubMembersPanel.tsx`, `club-members-ui.ts`) และหน้าเว็บ admin ดูประวัติการลงทะเบียน `/admin/events` พร้อม filter `loginId` ใน API (PR 5b, `apps/web/src/pages/admin-events/`; ตัวกรองอยู่ใน state ไม่ใส่ใน URL เพราะรหัสนักเรียนจะเข้าประวัติเบราว์เซอร์) และเรื่องที่ค้างจาก PR 4 (PR 5c: ข้อความ "เข้ารายชื่อรอ… ลำดับที่" ซ่อนเมื่อข้อมูลล่าสุดไม่มี entry นั้นแล้ว (`isNoticeOutdated`) และเมื่อ poll ทำให้ปุ่มออกจากรายชื่อรอหรือข้อความนั้นที่มี focus หายไป focus ไปที่ข้อความได้ที่หรือ h1 ด้วย `useFocusRescue` ใน `apps/web/src/pages/student/focus-rescue.ts`) เสร็จ งานหน้าเว็บของ Phase 2 ครบแล้ว Phase 1 ข้อ 1–7 และ 9 เสร็จแล้ว (admin: รอบ, import, รหัสผ่านเริ่มต้น, ชุมนุม, export Excel/PDF; นักเรียน: ดูชุมนุม, ลง/ยกเลิก พร้อม concurrency test) เหลือข้อ 8 Ops: O1 image, O2 compose production, O3 backup/restore เสร็จแล้ว เหลือ O4 runbook EC2 + DNS → O5 load test (พร้อม Q6) ซึ่งเลื่อนไว้จนกว่าจะมีเครื่อง EC2 (ระหว่างนี้ทำบน local ตาม README หัวข้อขั้นตอนถัดไป) รายละเอียดและไฟล์ของแต่ละงานดู README หัวข้อ [Roadmap](README.md#roadmap) และเรื่องที่ค้างดู [รายการที่ยังเปิดอยู่](README.md#รายการที่ยังเปิดอยู่)
 
@@ -114,6 +114,8 @@ backup/restore ([docs/operations.md](docs/operations.md#backup-และ-restore
 
 ### Code style (ES6+ / modern TypeScript)
 
+ใช้กับ `apps/web`, `packages/shared`, `e2e` และ `apps/api` (Node) จนถึง cutover ส่วนโค้ด Go ใช้หัวข้อ [Code style (Go)](#code-style-go-idiomatic-go)
+
 **โมดูล**
 - ใช้ ES Modules (`import`/`export`) เท่านั้น ห้าม `require` / `module.exports`
 - import ไฟล์ในโปรเจกต์ต้องมีนามสกุล `.js` (ข้อกำหนดของ `NodeNext`) เช่น `import { db } from './db.js'`
@@ -157,6 +159,79 @@ backup/restore ([docs/operations.md](docs/operations.md#backup-และ-restore
 **Format**
 - 2 spaces, single quote, semicolon, trailing comma แบบ `all`, ความยาวบรรทัด 100 (ให้ Prettier จัดการ ไม่ถกเรื่อง style ในรีวิว)
 - คอมเมนต์เขียนเฉพาะ "ทำไม" ไม่เขียน "ทำอะไร" ที่โค้ดบอกอยู่แล้ว
+
+### Code style (Go: idiomatic Go)
+
+ใช้กับโค้ด Go ทั้งหมด (`apps/api-go/` ระหว่างย้าย ดู [docs/go-migration.md](docs/go-migration.md)) ยึดตาม [Effective Go](https://go.dev/doc/effective_go), [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments) และ [Google Go Style Guide](https://google.github.io/styleguide/go/) ถ้าข้อในหัวข้อนี้ขัดกับสามแหล่งนั้น ให้ทำตามหัวข้อนี้ กฎที่ห้ามละเมิดด้านบนใช้กับ Go ทุกข้อ
+
+**เวอร์ชันและเครื่องมือ**
+- pin เวอร์ชัน Go ใน `go.mod` (`go` และ `toolchain`) และ pin base image ใน `Dockerfile` ทั้ง tag และ digest commit `go.sum` เสมอ และ `go mod tidy` ต้องไม่เปลี่ยนไฟล์ (CI ตรวจ)
+- format ด้วย `gofmt` และ `goimports` ไม่ถกเรื่อง format ในรีวิว
+- `go vet` เป็น typecheck และ `golangci-lint` เป็น lint (config ใน `.golangci.yml`) เปิดอย่างน้อย `errcheck`, `govet`, `staticcheck`, `ineffassign`, `unused`, `errorlint`, `bodyclose`, `rowserrcheck`, `sqlclosecheck`, `noctx`, `gosec`, `revive` ข้าม rule ได้เฉพาะ `//nolint:<rule> // <เหตุผล>` บรรทัดเดียว ห้ามปิดทั้งไฟล์
+- `go test -race` ทุกครั้ง (CI ด้วย) และ `govulncheck` ใน audit
+
+**โครงสร้าง package**
+- `cmd/club-api/main.go` เป็น entry เดียว มี subcommand (`serve`, `migrate`, `healthcheck`, `create-admin` ฯลฯ) และทำแค่อ่าน config, ประกอบ dependency แล้วเรียก `run(ctx) error` ไม่มี logic ธุรกิจ
+- โค้ดอื่นอยู่ใต้ `internal/` แบ่ง package ตามเรื่อง (เช่น `internal/seat`, `internal/queue`, `internal/importer`, `internal/export`, `internal/auth`, `internal/httpapi`) ไม่แบ่งตามชั้น (`models`, `controllers`) และห้ามตั้งชื่อ `util`, `common`, `helpers`, `base` ไม่ใช้ `pkg/`
+- import วนกันไม่ได้ (Go บังคับ) ถ้าวนแปลว่าแบ่ง package ผิด ให้ย้าย type ที่ใช้ร่วมลง package ที่เล็กกว่า ไม่ใช่รวมทุกอย่างเป็นก้อนเดียว
+- ห้าม global state ที่เปลี่ยนได้ (`var` ระดับ package มีได้แค่ sentinel error และค่าที่ไม่เปลี่ยน) ห้าม `init()` ส่ง dependency ผ่าน struct หรือ argument
+
+**การตั้งชื่อ**
+- `MixedCaps` / `mixedCaps` เท่านั้น ไม่ใช้ `snake_case` หรือ `UPPER_SNAKE_CASE` ในโค้ด (ค่าคงที่ก็เป็น `MaxImportSize`)
+- ตัวย่อเป็นตัวใหญ่ทั้งคำ: `ID`, `URL`, `HTTP`, `JSON`, `SQL` (`roundID`, `loginID`, `parseURL`)
+- ชื่อ package สั้น ตัวเล็ก คำเดียว ไม่มี `_` และชื่อข้างในไม่ซ้ำชื่อ package (`queue.Join` ไม่ใช่ `queue.QueueJoin`)
+- getter ไม่ใส่ `Get` (`round.Status()`), receiver ชื่อสั้น 1–2 ตัวอักษรและเหมือนกันทั้ง type, interface ที่มี method เดียวลงท้าย `-er`
+- ไฟล์ `snake_case.go` เทสต์ `*_test.go`
+- ตาราง/คอลัมน์ใน DB เป็น `snake_case` แปลงเป็น field ของ struct ที่ชั้น data access ที่เดียว json tag เป็น camelCase ตาม contract
+
+**Error**
+- `error` เป็นค่าคืนตัวสุดท้ายเสมอ และต้องตรวจทุกตัว ห้ามทิ้งด้วย `_` เว้นแต่มีคอมเมนต์บอกเหตุผล
+- ห่อ error ด้วย `fmt.Errorf("load round %d: %w", id, err)` เพื่อบอกว่าล้มที่ไหน ตรวจด้วย `errors.Is` / `errors.As` ห้ามเทียบข้อความ
+- ข้อความ error ขึ้นต้นตัวเล็ก ไม่มีจุดท้าย และห้ามมี secret/PII (รหัสผ่าน, token, ชื่อนักเรียน) เพราะไปจบใน log
+- จัดการ error ที่เดียว: จะ log หรือคืนกลับ อย่าทำทั้งสองอย่าง
+- error ธุรกิจ (`club_full`, `already_registered`) เป็น type เดียวที่มี code จาก `ERROR_CODES` นิยามไว้ที่เดียว แปลงเป็น HTTP status ที่ชั้น handler และไม่ส่งข้อความของ DB หรือ stack ให้ client
+- `panic` ใช้เฉพาะกรณีที่เป็น bug ของโปรแกรมจริงๆ ไม่ใช้แทน error ส่วน server มี recover middleware ที่ตอบ `500 internal_error`
+
+**Context และ concurrency**
+- ฟังก์ชันที่ทำ I/O รับ `ctx context.Context` เป็น argument แรกเสมอ ใช้ context ของ request ต่อไปจนถึง query ห้ามเก็บ context ใน struct ห้ามใช้ `context.Background()` กลางทาง
+- ไม่เปิด goroutine เองใน request handler เว้นแต่จำเป็นจริง ทุก goroutine ต้องรู้ว่าจบเมื่อไหร่และใครรอ (ไม่มี goroutine ลอย) ใช้ `sync.WaitGroup` (`errgroup` อยู่ใน `golang.org/x/sync` ต้องถามก่อนเพิ่มเหมือน dependency อื่น)
+- state ที่หลาย goroutine ใช้ร่วมกันต้องมี `sync.Mutex` คุม หรือส่งผ่าน channel การจำกัดงานพร้อมกัน (argon2) ใช้ semaphore เป็น buffered channel
+- query ใน transaction เดียวกันรันต่อกันทีละอันเสมอ ห้ามแตก goroutine ใน transaction
+
+**Database (`pgx`)**
+- logic ธุรกิจเป็นฟังก์ชันที่รับ interface ของ DB (`Querier` ที่ทั้ง `pgxpool.Pool` และ `pgx.Tx` ใช้ได้) เพื่อทดสอบและรันใน transaction เดียวกันได้
+- transaction ผ่าน helper เดียว (`withTx(ctx, pool, func(tx pgx.Tx) error) error`) ที่ `defer tx.Rollback(ctx)` เสมอ (Rollback หลัง Commit ไม่มีผล) จึงคืน connection ทุกทาง
+- `rows.Close()` ด้วย `defer` และตรวจ `rows.Err()` หลังวนเสมอ หรือใช้ `pgx.CollectRows`
+- SQL ตรง parameterized (`$1, $2`) ระบุคอลัมน์ ห้าม `SELECT *` ห้ามต่อ string เข้า SQL
+- advisory lock และลำดับ lock ตามกฎข้อ 3 ทุกตัวอยู่ใน package เดียว (แทน `round-lock.ts`) พร้อมคอมเมนต์เหตุผลเรื่อง deadlock
+
+**HTTP และ JSON**
+- handler บาง: decode → validate → เรียก service → encode ไม่มี SQL ใน handler
+- decode request ผ่าน helper เดียว: จำกัดขนาด body, `DisallowUnknownFields()`, ปฏิเสธข้อมูลต่อท้าย object และปฏิเสธ key ที่ตัวพิมพ์ไม่ตรง (`encoding/json` จับคู่แบบไม่สนตัวพิมพ์) แล้ว validate ทุก field ต่อทันที ให้ได้ผลเท่ากับ Zod strict schema ใน `packages/shared`
+- PATCH ที่ต้องแยก "ไม่ส่ง / ส่ง `null` / ส่งค่า" ใช้ type ของตัวเอง (เช่น `Optional[T]`) ไม่ใช้ pointer ธรรมดา
+- response ใช้ struct ที่มี json tag ครบ ห้ามส่ง `map[string]any` และเวลาใช้ type ที่ marshal เป็นรูปแบบเดียวกับ `toISOString()` ของ JS ดู [docs/go-migration.md](docs/go-migration.md#contract-ที่ต้องรักษา)
+- `http.Server` ตั้ง `ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout`, `IdleTimeout` เสมอ และปิดด้วย `Shutdown(ctx)` เมื่อได้ SIGTERM
+
+**Type และการออกแบบ**
+- รับ interface คืน struct interface นิยามฝั่งที่ใช้และเล็กที่สุดเท่าที่ใช้จริง ไม่สร้าง interface ล่วงหน้าเผื่อ mock
+- ห้าม `any` / `interface{}` เว้นแต่จำเป็นจริง (เช่นส่งต่อให้ library) ใช้ generics เมื่อช่วยลดโค้ดซ้ำจริงเท่านั้น
+- enum-like ใช้ typed constant (`type Role string` + `const RoleStudent Role = "student"`) และตรวจค่าที่ไม่รู้จักตอนรับเข้ามา
+- ออกแบบให้ zero value ใช้ได้หรือมี constructor `NewX` ที่คืน error ถ้าค่าเริ่มต้นไม่ถูก
+- early return ให้ทางปกติอยู่ชิดซ้าย ไม่มี `else` หลัง `return`
+- ห้าม `unsafe` และห้ามใช้ `reflect` ใน logic ของ app ใช้ `crypto/rand` สำหรับค่าสุ่มทุกชนิดที่เกี่ยวกับความปลอดภัย และ `crypto/subtle` สำหรับเทียบค่าลับ
+
+**Log**
+- `log/slog` แบบ JSON มี request id ทุกบรรทัด ใช้ key-value (`slog.Int("round_id", id)`) ไม่ต่อ string ห้าม log secret/PII ตามกฎข้อ 10
+
+**Testing**
+- table-driven test ด้วย `t.Run` ชื่อ subtest บอกพฤติกรรม โครง Arrange–Act–Assert เหมือนเดิม
+- helper เรียก `t.Helper()` และคืนทรัพยากรด้วย `t.Cleanup` ไม่พึ่ง `TestMain` ที่แชร์ state ระหว่างเทสต์
+- ใช้ Postgres จริงผ่าน `testcontainers-go` ห้าม mock Postgres เทสต์ที่แยก DB/schema ของตัวเองใช้ `t.Parallel()` ได้
+- เทียบผลด้วย stdlib (เทียบ field ตรงๆ หรือ `reflect.DeepEqual` ในเทสต์) ไม่เพิ่ม library assertion โดยไม่ถามก่อน
+- concurrency test ต้องผ่านเมื่อรันด้วย `-race`
+
+**คอมเมนต์**
+- เขียนเฉพาะ "ทำไม" เหมือนฝั่ง TypeScript ไม่บังคับ doc comment ทุก identifier ที่ export เพราะทุกอย่างอยู่ใน `internal/` แต่ถ้าเขียน doc comment ให้ขึ้นต้นด้วยชื่อของสิ่งนั้นตามธรรมเนียมของ Go
 
 ## Best practice
 

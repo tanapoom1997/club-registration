@@ -1,0 +1,203 @@
+# แผนย้าย api เป็น Go
+
+**สถานะ:** ร่าง ยังไม่เริ่ม (ตัดสินใจย้ายเมื่อ 2026-12-04) เอกสารนี้เป็นแผน ไม่ใช่สเปกของระบบ จนกว่าจะถึง PR สุดท้าย (G9) README และ CLAUDE.md ยังอธิบายระบบ Node ที่ใช้อยู่จริง
+
+## เหตุผลและขอบเขต
+
+ย้ายเพราะเจ้าของโปรเจกต์อยากเขียน Go **ไม่ใช่เพราะ performance** คอขวดที่คาดไว้คือ argon2 ตอน login (ใช้ CPU เท่ากันทุกภาษา) และ advisory lock ต่อรอบที่ DB (ทำให้ write ในรอบเดียวกันต้องต่อคิวโดยตั้งใจ) ทั้งสองอย่างไม่เปลี่ยนเมื่อเปลี่ยนภาษา ยังไม่มีตัวเลขจาก load test ที่บอกว่า Node เป็นคอขวด ตัวเลขขนาด image หรือ RAM ในเอกสารนี้จึงเป็นการประเมินทั้งหมด
+
+ยังไม่ได้ pilot ไม่มีข้อมูลจริงที่ต้องย้าย จึงเขียนใหม่ตรงๆ ได้ ไม่ต้องรัน Node กับ Go คู่กันใน production
+
+| ส่วน | หลังย้าย |
+|---|---|
+| `apps/api` (Fastify, ~9.5k บรรทัด) | เขียนใหม่เป็น Go แล้วลบทิ้ง |
+| `apps/api/test` (Vitest, ~20k บรรทัด) | เขียนใหม่เป็น `go test` + testcontainers-go |
+| `apps/api/migrations/*.sql` | ใช้ไฟล์เดิม ไม่แก้ (migration เป็น forward-only) |
+| `apps/web` (React) | ไม่แก้ ถ้า API ตอบหน้าตาเหมือนเดิมทุกไบต์ที่ web อ่าน |
+| `packages/shared` (Zod) | คงไว้ให้ web ใช้ และเป็นสเปกของ request/response ที่ Go ต้องตรงตาม |
+| `e2e/` (Playwright) | ตัวเทสต์ใช้ต่อ แก้แค่ `global-setup.ts` |
+| image `web` (Caddy) | ไม่แก้ |
+| `scripts/backup.sh`, `restore.sh` | ไม่แก้ (ใช้ `pg_dump` ไม่เกี่ยวกับภาษาของ api) |
+
+**ลำดับกับงานอื่น:** ทำแผนนี้ให้จบก่อน O4/O5 และ Q6 ต้องรันกับ build ของ Go ไม่อย่างนั้นตัวเลข load test จะใช้กับระบบจริงไม่ได้
+
+## หลักการ
+
+1. **HTTP contract ตอนนี้คือสเปก** web เป็นผู้ใช้ API คนเดียว ทุกขั้นของ Go จึงมีเป้าเดียวคือตอบเหมือน Node ทุก endpoint ถ้าเจอพฤติกรรมของ Node ที่ดูผิด ให้จดไว้แล้วแก้หลัง cutover ไม่แก้ระหว่างย้าย จะได้เทียบสองเวอร์ชันได้ตรงตัว
+2. **โค้ด Node คือสเปกที่ละเอียดที่สุด** แต่ละขั้นระบุไฟล์ Node ที่ต้องอ่านไว้ ส่วนเอกสารนี้ไม่ลอกรายละเอียดมา
+3. **เทสต์ย้ายตามโค้ดทุกตัว** โดยเฉพาะ regression test ของทุก commit `fix(...)` และ concurrency test (กฎข้อ 4 ใน CLAUDE.md ใช้กับ Go เหมือนเดิม)
+4. **กฎใน CLAUDE.md ยังใช้ทุกข้อ** ยกเว้นข้อที่ผูกกับ TypeScript ตรงๆ (code style, `tsc`) โค้ด Go เขียนตามหัวข้อ [Code style (Go)](../CLAUDE.md#code-style-go-idiomatic-go) ใน CLAUDE.md ตั้งแต่ G1 กฎข้อ 1, 3, 4, 5, 7, 8, 10 ต้องคงไว้ครบ
+5. **1 PR = 1 ขั้น** แต่ละขั้น merge เข้า `main` ได้โดยไม่ทำให้ระบบ Node เสีย (Go อยู่ในโฟลเดอร์ของตัวเองจนถึง G9)
+
+## Contract ที่ต้องรักษา
+
+จุดที่ Go ตอบต่างจาก Node ได้โดยไม่มีใครสังเกต จนกว่า web จะพัง:
+
+**Response**
+
+- **เวลา:** Node ส่ง `Date` เป็น `toISOString()` คือมิลลิวินาที 3 หลักและลงท้าย `Z` เสมอ (`2026-12-04T03:00:00.000Z`) ส่วน `time.Time` ของ Go ส่ง RFC 3339 แบบตัดศูนย์และอาจมี timezone ต้องมี type เวลาของตัวเองที่ marshal เป็นรูปแบบเดียวกับ Node
+- **`null` กับไม่มี field:** Node ส่ง `null` ตรงไหน Go ต้องส่ง `null` ตรงนั้น (ห้ามใช้ `omitempty` กับ field ที่ Node ส่ง `null`) และ field ที่ Node ไม่ส่งก็ต้องไม่ส่ง
+- **ชื่อ key:** camelCase ทุกตัว ใส่ json tag ทุก field
+- **id:** ทุกตารางใช้ `integer` จึงเป็นตัวเลขใน JSON เหมือนกันทั้งสองภาษา (ไม่มี `bigint` ที่ `pg` จะส่งเป็น string)
+- **Error:** รูปแบบ `{ code, message }` และ HTTP status ตาม `apps/api/src/errors.ts` code ทั้งหมดนิยามใน `ERROR_CODES` ของ `packages/shared` Go ต้องมีตารางเดียวกันที่เดียว และไม่ส่ง stack trace หรือข้อความของ DB ให้ client
+- **Header:** header ที่ `@fastify/helmet` ใส่ และ header ของ cookie session (flag `HttpOnly`/`Secure`/`SameSite`/`Path`/อายุ) ต้องตรงกัน `scripts/smoke-images.sh` ตรวจ header บางตัวอยู่ ให้ใช้เป็นตัวเทียบ
+
+**Request (เสี่ยงที่สุด เพราะผิดแล้วเงียบ)**
+
+- **field เกิน:** Zod แบบ strict ปฏิเสธ field ที่ไม่รู้จัก (เช่น `studentId`, `grade` ใน request ของนักเรียน ซึ่งเป็นส่วนหนึ่งของกฎข้อ 5) แต่ `encoding/json` ของ Go ข้ามไปเฉยๆ ต้องใช้ `Decoder.DisallowUnknownFields()` ทุก request
+- **ตัวพิมพ์ของ key:** `encoding/json` จับคู่ key แบบไม่สนตัวพิมพ์ (`StudentID` ตรงกับ field `studentId`) ต้องมีเทสต์ว่า key ผิดตัวพิมพ์ถูกปฏิเสธ หรือ decode เป็น `map` แล้วตรวจ key ก่อน
+- **PATCH สามสถานะ:** ไม่ส่ง field, ส่ง `null` และส่งค่า มีความหมายต่างกัน เช่น `maxActive: null` คือปิดคิว แต่ไม่ส่ง `maxActive` คือคงค่าเดิม Go ต้องมี type ที่แยกสามสถานะนี้ได้ (pointer ธรรมดาแยกไม่ได้)
+- **ค่าว่าง ช่องว่าง และการ normalize:** login ID เป็นตัวเล็ก รหัสชุมนุมเป็นตัวใหญ่ ตัดช่องว่าง ปฏิเสธอักขระควบคุม ฯลฯ ตามที่ schema ใน `packages/shared/src` ทำ
+- **query และ params:** การแปลงตัวเลข (`z.coerce`) และค่าที่ไม่ใช่ตัวเลขต้องได้ `400 validation_error` เหมือนเดิม
+
+**Golden vectors ของ `packages/shared`**
+
+กฎ validate และ normalize ใน Zod (รวม cell ของ Excel ตอน import) ต้องมีสองชุด คือ Zod สำหรับ web และ Go สำหรับ api ถ้าเขียนแยกกัน สองชุดจะค่อยๆ ไม่ตรงกัน ให้แปลงเคสในเทสต์ของ `packages/shared/test/` เป็นไฟล์ JSON (input → ผลที่คาด หรือ error ที่คาด) ไว้ใน `packages/shared/test/vectors/` แล้วให้ทั้ง Vitest ของ shared และ `go test` อ่านไฟล์เดียวกัน การ export Zod เป็น JSON Schema (`z.toJSONSchema` ของ Zod 4) ช่วยเรื่องรูปร่างของ response ได้ แต่ไม่ครอบคลุม transform/normalize จึงใช้แทน vectors ไม่ได้
+
+## การตัดสินใจที่ต้องยืนยัน
+
+แต่ละข้อมีค่าเริ่มต้น ถ้าไม่เปลี่ยนจะทำตามนั้น
+
+| # | เรื่อง | ค่าเริ่มต้น | ทางเลือก |
+|---|---|---|---|
+| D1 | ลบ `apps/api` (Node) เมื่อไหร่ | ใน PR ของ G9 หลัง Go ผ่าน E2E ครบ โดย tag `node-api-final` ไว้ก่อนลบ | ลบทันทีบน branch ยาวแยกจาก `main` (ต้องอ่านโค้ดเก่าผ่าน `git show` ตลอด) |
+| D2 | โฟลเดอร์ของ Go | `apps/api-go/` ระหว่างย้าย แล้วย้ายเป็น `apps/api/` ใน G9 | ใช้ `apps/api-go/` ต่อไปหลัง cutover |
+| D3 | E2E ระหว่างย้าย | รัน E2E กับ Go ครั้งเดียวตอน G9 ระหว่างทางพึ่ง integration test ของ Go ที่ย้ายมาจาก Vitest | ให้ proxy แบ่ง path ไป Go/Node แล้วรัน E2E ทุกขั้น (ต้องทำ JWT/cookie ให้ตรงกันตั้งแต่ G2 และ setup ซับซ้อนขึ้น) |
+| D4 | ชื่อ env | คงชื่อเดิมทุกตัว ยกเว้น `NODE_ENV` เปลี่ยนเป็น `APP_ENV` (ยังไม่มี production จึงเปลี่ยนได้ฟรี) | คง `NODE_ENV` ไว้ |
+| D5 | คำสั่งในเครื่องและ CI | ห่อคำสั่ง Go ด้วย `apps/api-go/package.json` (`test`, `test:coverage`, `typecheck` = `go vet`, `build`, `lint`) ให้ `pnpm test`, `pnpm typecheck` ฯลฯ ที่ root ยังเป็นคำสั่งเดียวตามกฎของ CI | แยกคำสั่ง Go ออกมาแล้วแก้กฎใน CLAUDE.md |
+| D6 | Go dependency | ตามตารางด้านล่าง (ต้องอนุมัติ เพราะ CLAUDE.md ห้ามเพิ่ม dependency ใหญ่โดยไม่ถาม) | |
+
+### Go dependency ที่เสนอ
+
+ใช้ stdlib ก่อน เพิ่ม library เฉพาะที่เขียนเองแล้วเสี่ยงกว่า
+
+| งาน | เสนอ | หมายเหตุ |
+|---|---|---|
+| HTTP router | `net/http` (`ServeMux` แบบมี method และ path pattern) | ไม่ใช้ framework |
+| Postgres | `github.com/jackc/pgx/v5` (+ `pgxpool`) | ตัวแทน `pg` ใช้ SQL ตรงและ parameterized เหมือนเดิม ไม่มี ORM |
+| Migration | runner เขียนเอง | อ่านไฟล์ `.sql` เดิม (ส่วน `-- Up Migration`) และตาราง `pgmigrations` เดิมของ node-pg-migrate ถ้าใช้ goose ต้องแก้หัวไฟล์ migration ที่ commit แล้ว ซึ่งขัดกฎ forward-only |
+| JWT | `github.com/golang-jwt/jwt/v5` | บังคับ HS256 ตอน verify |
+| argon2id | `golang.org/x/crypto/argon2` | เก็บ PHC string รูปแบบเดิม (`apps/api/src/auth/password.ts`) |
+| เทียบรหัสแบบ constant time | `crypto/subtle` | stdlib |
+| Rate limit | เขียนเอง (in-memory ต่อ key) หรือ `golang.org/x/time/rate` | ต้องได้ผลเหมือน `@fastify/rate-limit` ที่ตั้งไว้ราย route |
+| Log | `log/slog` (JSON) | request id และไม่มี PII ตามกฎข้อ 10 |
+| Multipart | `mime/multipart` + `http.MaxBytesReader` | |
+| Excel | `github.com/xuri/excelize/v2` | ต้องผ่าน spike G0 |
+| PDF | ตัดสินใน spike G0 | ดูด้านล่าง |
+| เทสต์ | `testcontainers-go` (โมดูล postgres) | ห้าม mock Postgres เหมือนเดิม |
+| เครื่องมือ (ไม่อยู่ใน binary) | `golangci-lint`, `govulncheck` | |
+
+## ขั้นตอน
+
+แต่ละขั้นคือ 1 PR (หรือแตกย่อยได้ถ้าใหญ่) ระบุไฟล์ Node ที่เป็นสเปก เทสต์ที่ต้องย้าย และเกณฑ์ว่าเสร็จ ไฟล์ทั้งหมดอยู่ใต้ `apps/api/src/` และ `apps/api/test/` เว้นแต่ระบุไว้
+
+### G0: spike ก่อนตัดสินใจลงแรงเต็ม (go/no-go)
+
+ทำเป็นโปรแกรมทดลองนอก repo หรือใน branch ที่ไม่ merge ถ้าข้อ 1 ไม่ผ่านและไม่มีทางแก้ที่รับได้ ให้หยุดและทบทวนแผนนี้
+
+1. **PDF ภาษาไทย** สร้างรายชื่อด้วยฟอนต์ Sarabun เดิม ใช้ชื่อที่มีสระบน สระล่าง และวรรณยุกต์ซ้อน (เช่น ชื่อที่มี "ญ", "ฐ", สระอุ/อู ใต้พยัญชนะที่มีหาง และไม้เอก/โท บนสระอิ/อี) แล้วเทียบกับไฟล์ที่ `pdfkit` สร้าง เกณฑ์ผ่าน:
+   - สระและวรรณยุกต์อยู่ตำแหน่งเดียวกับของ `pdfkit` เมื่อดูด้วยตา
+   - วัดความกว้างของข้อความได้ถูกต้องหลัง shaping เพราะ `name-list-pdf.ts` ตัดชื่อที่ยาวเกินช่องแล้วต่อ "…" และตัดบรรทัดหัวรายงานที่ช่องว่าง
+   - copy ข้อความจาก PDF แล้วได้ภาษาไทยที่ถูกต้อง (ต้องมี ToUnicode) ไม่อย่างนั้นเทสต์ที่อ่านข้อความจาก PDF ทำไม่ได้ (`test/support/pdf.ts` อ่านรูปแบบของ `pdfkit` อย่างเดียว ต้องเขียนใหม่อยู่แล้ว)
+
+   library ที่ควรลอง: library PDF ของ Go ที่รองรับ OpenType shaping หรือ library ที่วางตัวอักษรเองร่วมกับ `github.com/go-text/typesetting` (HarfBuzz ที่เขียนด้วย Go) ระวังว่า fpdf ไม่วางสระ/วรรณยุกต์ให้
+   **ทางสำรองถ้าไม่ผ่าน:** เรียก Chromium แบบ headless สร้าง PDF จาก HTML (image ใหญ่ขึ้นมาก) หรือเก็บ service PDF ตัวเล็กที่เป็น Node ไว้ตัวเดียว ทั้งสองทางควรถามก่อนเลือก
+2. **Excel ด้วย excelize** อ่านไฟล์จาก `generate-sample-import` และไฟล์ทดสอบใน `test/` แล้วได้ผลเหมือน `exceljs` โดยเฉพาะเรื่องที่เพิ่งแก้: การปฏิเสธ zip ที่ขนาดหลังแตกไม่ตรงกับที่ตรวจไว้ (#96) และเลขที่มี 0 นำหน้าที่ต้องอ่านตามที่ Excel แสดง (#97) รวมทั้งเขียนไฟล์ export ที่เปิดใน Excel แล้วหน้าตาเหมือนเดิม
+3. **argon2** hash จาก Go verify กับ Node ได้ และกลับกัน (ด้วย PHC string เดียวกัน) แม้ยังไม่มีข้อมูลจริง แต่ข้อนี้ทำให้ E2E กับ seed ใช้ hash ร่วมกันได้
+
+### G1: โครงพื้นฐาน
+
+- **สเปก:** `config.ts`, `db.ts`, `db-role.ts`, `log.ts`, `errors.ts`, `routes/health.ts`, `migrate.ts`, `run-migrations.ts`, `server.ts`, `app.ts` (ลำดับ hook และ header)
+- **ทำ:** `apps/api-go/` พร้อม `go.mod`, `cmd/club-api` มี subcommand `serve`, `migrate`, `healthcheck` อ่าน env แล้วล้มทันทีถ้าค่าผิด ตั้ง pool, `statement_timeout`, `idle_in_transaction_session_timeout` ทำ log JSON ที่มี request id, รูปแบบ error เดียวทั้งระบบ, header แบบ helmet, body limit 64 KiB, รับ SIGTERM แล้วปิดอย่างนุ่มนวล, migrate ใช้ไฟล์ SQL และตาราง `pgmigrations` เดิม และตั้งรหัส `club_app` จาก `APP_DB_PASSWORD` เหมือน `migrate.ts`
+- **เทสต์ที่ย้าย:** `config`, `logging`, `health`, `migrate`, `db-role` (ตรวจสิทธิ์ของ `club_app` ตาม `EXPECTED_PRIVILEGES`), `schema` และ helper ใน `test/support/postgres.ts` (ต่อด้วย `club_app`, `truncateAsOwner`)
+- **ทำเพิ่ม:** stage `api-go` ใน `Dockerfile` (distroless nonroot) กับ job CI ที่รัน `go vet`, `golangci-lint`, `go test` พร้อม coverage threshold และ `govulncheck` ใน `audit.yml` และ Dependabot `gomod`
+- **เสร็จเมื่อ:** `pnpm test` ที่ root รันเทสต์ของ Go ด้วย และ CI เขียว
+
+### G2: Auth และบัญชี
+
+- **สเปก:** `auth/` ทั้งโฟลเดอร์, `concurrency-limit.ts`, `http/same-origin.ts`, `routes/auth.ts`, `create-admin.ts`, `seed-dev.ts`, `dev/demo-accounts.ts`, [docs/security.md](security.md)
+- **ทำ:** argon2id พารามิเตอร์เดิม (19 MiB, 2 passes, 1 lane) และ PHC string รูปแบบเดิม, จำกัดการ hash พร้อมกันด้วย semaphore แทน `concurrency-limit.ts`, JWT HS256 ใน cookie พร้อม `session_version`, `guard()` ที่ตรวจ role จาก JWT เท่านั้น (กฎข้อ 5), rate limit ของ login ตามที่ตั้งไว้ราย route, `assertSameOrigin`, subcommand `create-admin` และ `seed-dev` (ไม่ยอมรันเมื่อ `APP_ENV=production`)
+- **เทสต์ที่ย้าย:** `auth`, `password`, `concurrency-limit`, `same-origin`, `create-admin`, `demo-accounts`
+- **เสร็จเมื่อ:** login, `/auth/me`, เปลี่ยนรหัส และ logout ตอบเหมือน Node รวม header ของ cookie
+
+### G3: เครื่องยนต์ที่นั่ง (ลง/ยกเลิก/เปลี่ยน/waitlist)
+
+หัวใจของระบบ ทำก่อน endpoint ของ admin เพราะการแก้ชุมนุม แก้รอบ และ import ล้วนเรียก promote engine เทสต์ในขั้นนี้เตรียมรอบและชุมนุมด้วย SQL โดยตรง
+
+- **สเปก:** `services/round-lock.ts` (อ่านคอมเมนต์เรื่องลำดับ lock ทั้งหมดก่อนเริ่ม), `seats.ts`, `registrations.ts`, `waitlist.ts`, `waitlist-promote.ts`, `student-round.ts`, `clubs.ts`, `rounds.ts`, `routes/student.ts`
+- **ทำ:** ทุก write transaction ในรอบเริ่มด้วย `pg_advisory_xact_lock(round_id)` ก่อนอ่านสิ่งที่ใช้ตัดสินผล (กฎข้อ 3), `UPDATE ... WHERE registered < capacity`, idempotency key และ `registration_events` (กฎข้อ 7), promote engine ที่ไม่ล็อกเองและต้องถูกเรียกใน transaction ที่ถือ lock ของรอบอยู่แล้ว, `adminChange` ในคำตอบของนักเรียน ทุก transaction ต้อง COMMIT หรือ ROLLBACK และคืน connection เสมอ
+- **ประตูคิว:** ในขั้นนี้รองรับเฉพาะรอบที่ไม่มีคิว (`max_active` = NULL) ซึ่งปล่อยทุกคนผ่าน ส่วนรอบที่มีคิวทำใน G4
+- **เทสต์ที่ย้าย:** `student`, `student-registration`, `registration-concurrency` (500 request แย่งที่นั่งเดียว), `registration-change`, `waitlist` และ invariant check ทั้งหมด พร้อม helper `test/support/lock-waiter.ts`, `registration.ts`, `timing.ts`
+- **เสร็จเมื่อ:** concurrency test และ invariant check ผ่าน (ไม่เกิน capacity, ไม่ลงซ้ำ, `clubs.registered` ตรงกับจำนวนแถวจริง)
+
+### G4: คิว
+
+- **สเปก:** `services/queue.ts`, `routes/student-queue.ts`, `packages/shared/src/queue.ts`, `requireAdmittedTicket` ใน `registrations.ts`, [คิวในวันลงทะเบียน](operations.md#คิวในวันลงทะเบียน)
+- **ทำ:** join/heartbeat/done/GET ถือ `lockQueue` (`pg_advisory_xact_lock(2, round_id)`) ตัวเดียวและเขียนแค่ `queue_tickets`, ถ้า writer ใดถือทั้ง round lock และ queue lock ให้ถือ queue lock ทีหลังสุด, `403 queue_required` ที่ `/clubs` และการเขียนที่เอาที่นั่ง, `409 queue_off` สำหรับรอบที่ไม่มีคิว, ค่า `QUEUE_IDLE_TIMEOUT_SECONDS` และ `QUEUE_ADMISSION_TTL_SECONDS`
+- **เทสต์ที่ย้าย:** `queue`, `queue-gate`, `queue-concurrency` และ helper `test/support/queue.ts` (`takeTurn`, `admitStudents`)
+
+### G5: admin จัดการรอบและชุมนุม
+
+- **สเปก:** `routes/admin-rounds.ts`, `routes/admin-clubs.ts`, `services/rounds.ts`, `services/clubs.ts`, `http/audit-log.ts`
+- **ทำ:** การแก้รอบถือ import lock (`lockImport`) ก่อนแล้วจึง `lockRound` แล้ว promote ทุกครั้ง, การแก้จำนวนรับ promote ต่อ, `logAdminChange` หลัง commit, `409 capacity_below_registered`, `round_exists`, `round_not_empty`, `round_students_moved`
+- **เทสต์ที่ย้าย:** `admin-rounds`, `admin-clubs`, `admin-promote`
+
+### G6: admin แก้แทนนักเรียนและประวัติ
+
+- **สเปก:** `services/club-members.ts`, `club-waitlist.ts`, `event-log.ts`, `round-students.ts`, `routes/admin-club-members.ts`, `routes/admin-events.ts`
+- **เทสต์ที่ย้าย:** `admin-members`, `admin-waitlist`, `admin-events`, `student-admin-change`
+
+### G7: import และรหัสผ่าน
+
+- **สเปก:** `import/` ทั้งโฟลเดอร์, `services/import-plan.ts`, `import-commit.ts`, `initial-passwords.ts`, `password-reset.ts`, `classroom-order.ts`, `routes/admin-import.ts`, `routes/admin-students.ts`, `export/initial-passwords-workbook.ts`, `generate-template.ts`, `dev/` (sample import), [docs/excel.md](excel.md)
+- **ทำ:** ยืนยัน import ล็อกทุกรอบที่เกี่ยวข้องด้วย `lockRoundsForImport` เรียง id จากน้อยไปมากต่อจาก import lock และต้องได้ lock ครบก่อนแตะแถวใด, promote ทีละรอบที่ล็อกไว้, การออกรหัสเริ่มต้นและรีเซ็ตรหัสถือ import lock ก่อน row lock, ขีดจำกัดขนาดไฟล์และ zip, `assertSameOrigin` ใน route อัปโหลด, normalize ผ่าน golden vectors, subcommand `generate-template` และ `generate-sample-import` (ไม่อยู่ใน image production เหมือนเดิม)
+- **เทสต์ที่ย้าย:** `admin-import`, `admin-import-commit`, `import-commit-round-locks`, `import-template`, `xlsx-file`, `sample-import`, `sample-import-commit`, `admin-initial-passwords`, `initial-passwords-import-lock`, `admin-password-reset`
+- **ทำเพิ่ม:** แปลงเคสใน `packages/shared/test/` เป็น golden vectors (ทำก่อนขั้นนี้ได้ในวันที่สะดวก)
+
+### G8: export Excel/PDF
+
+- **สเปก:** `export/` ทั้งโฟลเดอร์, `services/name-lists.ts`, `routes/admin-export.ts`, [Export รายชื่อ](excel.md#export-รายชื่อ)
+- **ทำ:** `escapeCellText` ที่เดียว (กฎข้อ 8), รายห้องมีนักเรียนทุกคนรวมคนที่ยังไม่ลง, เลขหน้านับใหม่ต่อชุมนุม/ห้อง, ฟอนต์ Sarabun และ `OFL.txt` ฝังใน binary ด้วย `embed`, `409 export_outdated`, `404 nothing_to_export`
+- **เทสต์ที่ย้าย:** `admin-export`, `escape-cell` และตัวอ่าน PDF สำหรับเทสต์ที่เขียนใหม่ตาม library ที่เลือกใน G0
+
+### G9: cutover
+
+1. tag `node-api-final` ที่ commit ล่าสุดก่อนลบ
+2. `e2e/global-setup.ts`: เลิก import `hashPassword` จาก `apps/api/src` (ใช้ hash ที่สร้างจาก Go หรือ subcommand ของ binary) และเลิกเรียก `tsx` เปลี่ยนเป็น `club-api migrate` กับ `club-api serve` แล้วรัน `pnpm e2e` ให้ผ่านครบทุกไฟล์
+3. `Dockerfile`: ลบ stage `build-api` ของ Node, image `api` เป็น binary บน distroless nonroot และ HEALTHCHECK เรียก `club-api healthcheck` (distroless ไม่มี shell/curl)
+4. `compose.prod.yml`: service `migrate` เรียก `club-api migrate` และ `api` เรียก `club-api serve`
+5. แก้ `scripts/smoke-images.sh` (uid ของ nonroot ใน distroless คือ 65532 ไม่ใช่ uid ของ `node`, คำสั่ง `node dist/...`), `smoke-compose.sh`, `smoke-backup.sh` แล้วรันทั้งสามตัว
+6. ลบ `apps/api` (Node) แล้วย้าย `apps/api-go` เป็น `apps/api` (ตาม D2) ลบ dependency ของ Node api ออกจาก lockfile
+7. อัปเดตเอกสารตาม checklist ด้านล่าง
+8. รัน `scripts/check-no-data-files.sh`, `pnpm format:check`, `pnpm typecheck`, `pnpm lint`, `pnpm test:coverage`, `pnpm build`, `pnpm e2e` และ smoke ทั้งสามตัว ให้ผ่านทั้งหมด
+
+## การ deploy หลังย้าย
+
+ภาพรวมเหมือนเดิม: Docker Compose บน EC2 เครื่องเดียว image 2 ตัว ลำดับ postgres → migrate → api → web
+
+- image `api` เหลือ binary เดียวบน distroless (ประเมินว่าราว 10–20 MB ยังไม่ได้วัด) build บนเครื่อง t4g ได้ arm64 อยู่แล้ว หรือ build จากเครื่องอื่นด้วย `GOARCH=arm64`
+- คำสั่งบนเครื่องจริงเปลี่ยนจาก `node dist/create-admin.js <login_id>` เป็น `dcp run --rm --no-deps api create-admin <login_id>`
+- ไฟล์ migration และฟอนต์ฝังใน binary ด้วย `embed` ไม่ต้อง copy ไปกับ `dist/`
+- hardening (`cap_drop`, `no-new-privileges`, `read_only`) ใช้ได้เหมือนเดิม
+- O4 runbook เขียนตามแบบ Go ได้เลย เพราะทำหลังแผนนี้
+
+## Checklist เอกสารตอน G9
+
+- **README:** Tech Stack (Runtime, Backend, Validation, Database, Migration, Auth, PDF, Test, Deploy), โครงสร้างโปรเจกต์, Testing, จุดเด่นทางเทคนิคที่อ้างถึง Node
+- **CLAUDE.md:** สถานะ, ตาราง Tech Stack, Commands (dev, create-admin, seed-dev, generate-template, generate-sample-import, migrate), กฎที่อ้าง path ของ TS (`round-lock.ts`, `audit-log.ts`, `escape-cell.ts`, `session.ts`, `same-origin.ts`, `db-role.test.ts`), Code style (ลบ `apps/api` ออกจากขอบเขตของส่วน TypeScript และเปลี่ยน `apps/api-go/` ในส่วน Go เป็น `apps/api/` ตาม D2), เครื่องมือคุณภาพโค้ด, CI
+- **docs/security.md:** argon2 ที่ใช้, rate limit, database role, header
+- **docs/operations.md:** image (O1), compose (O2), env (`APP_ENV` ตาม D4), คำสั่ง create-admin, dependency audit (`govulncheck`)
+- **docs/excel.md:** library ที่ใช้อ่าน/เขียน Excel และสร้าง PDF
+- **`deploy/production.env.example`:** ชื่อ env ที่เปลี่ยน
+- เอกสารนี้: เปลี่ยนสถานะเป็นเสร็จ หรือย้ายเนื้อหาที่ยังใช้ไปไว้ที่อื่นแล้วลบ
+
+## ความเสี่ยง
+
+| ความเสี่ยง | ผลกระทบ | ทางรับมือ |
+|---|---|---|
+| PDF ภาษาไทยใน Go วางสระ/วรรณยุกต์ไม่ถูก | รายชื่อที่พิมพ์ให้ครูอ่านไม่ได้ | spike G0 ข้อ 1 ก่อนลงแรง มีทางสำรองสองทาง |
+| Go รับ request ที่ Zod ปฏิเสธ (field เกิน, key ผิดตัวพิมพ์, PATCH สามสถานะ) | กฎข้อ 5 รั่วโดยไม่มีเทสต์ไหนล้ม | `DisallowUnknownFields` ทุก request และเทสต์ของทั้งสามเรื่องใน G1 |
+| กฎ normalize สองชุด (Zod กับ Go) ไม่ตรงกัน | import ได้ข้อมูลต่างจากที่หน้าเว็บตรวจ | golden vectors ที่ทั้งสองฝั่งรัน |
+| ลำดับ lock ผิดตอนเขียนใหม่ | deadlock หรือรับเกินจำนวน | port concurrency test และ lock-waiter test ทุกตัว อ่าน `round-lock.ts` ก่อนเขียน G3 |
+| เขียนเทสต์ใหม่พร้อมโค้ดใหม่แล้วพลาดซ้ำจุดเดียวกัน | bug ที่เคยแก้แล้วกลับมา | ย้ายเทสต์จากไฟล์เดิมทีละเคส ไม่เขียนจากความเข้าใจ ตรวจว่าทุก commit `fix(...)` มีเทสต์ฝั่ง Go |
+| ใช้เวลานานกว่าที่คิด ทั้งที่มีวันลงทะเบียนจริงกำหนดแล้ว | ไม่ทันวันจริง | tag `node-api-final` deploy ได้ทันทีเพราะงานโค้ดของ Node ครบแล้ว |

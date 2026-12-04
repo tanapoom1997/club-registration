@@ -614,6 +614,7 @@ WHERE id = ANY (ARRAY(SELECT id FROM next));
 - [docs/excel.md](docs/excel.md): template และกติกา import Excel, export รายชื่อเป็น Excel/PDF
 - [docs/security.md](docs/security.md): รหัสผ่าน, session, rate limit, database role ของ api, การแจ้งช่องโหว่
 - [docs/operations.md](docs/operations.md): image (O1), compose ของ production (O2), backup/restore (O3), environment variables, คิวในวันลงทะเบียน, ค่าใช้จ่ายและ runbook, dependency audit
+- [docs/go-migration.md](docs/go-migration.md): แผน (ร่าง) ย้าย api จาก Node เป็น Go ทำก่อน O4/O5 เอกสารอื่นยังอธิบายระบบ Node จนกว่าจะ cutover
 
 ## Testing
 
