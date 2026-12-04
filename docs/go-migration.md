@@ -1,6 +1,6 @@
 # แผนย้าย api เป็น Go
 
-**สถานะ:** ร่าง ยังไม่เริ่ม (ตัดสินใจย้ายเมื่อ 2026-12-04) เอกสารนี้เป็นแผน ไม่ใช่สเปกของระบบ จนกว่าจะถึง PR สุดท้าย (G9) README และ CLAUDE.md ยังอธิบายระบบ Node ที่ใช้อยู่จริง
+**สถานะ:** G0 ผ่านแล้ว (2026-12-04) ยังไม่เริ่ม G1 (ตัดสินใจย้ายเมื่อ 2026-12-04) เอกสารนี้เป็นแผน ไม่ใช่สเปกของระบบ จนกว่าจะถึง PR สุดท้าย (G9) README และ CLAUDE.md ยังอธิบายระบบ Node ที่ใช้อยู่จริง
 
 ## เหตุผลและขอบเขต
 
@@ -82,8 +82,11 @@
 | Rate limit | เขียนเอง (in-memory ต่อ key) หรือ `golang.org/x/time/rate` | ต้องได้ผลเหมือน `@fastify/rate-limit` ที่ตั้งไว้ราย route |
 | Log | `log/slog` (JSON) | request id และไม่มี PII ตามกฎข้อ 10 |
 | Multipart | `mime/multipart` + `http.MaxBytesReader` | |
-| Excel | `github.com/xuri/excelize/v2` | ต้องผ่าน spike G0 |
-| PDF | ตัดสินใน spike G0 | ดูด้านล่าง |
+| Excel | `github.com/xuri/excelize/v2` (BSD-3) | ผ่าน G0 ดึง module ทางอ้อม 8 ตัว (x/crypto, x/net, x/text, mscfb/msoleps ฯลฯ) |
+| PDF: วางตัวอักษร | `github.com/go-text/typesetting` (Unlicense/BSD-3) | ผ่าน G0 shaping เหมือน pdfkit (HarfBuzz ที่เขียนด้วย Go ไม่ใช้ cgo) |
+| PDF: เขียนไฟล์ | เขียนเอง | ไม่มี library ที่ผ่าน G0 ดู [ผล G0](#ผล-g0) |
+| PDF: subset ฟอนต์ | เขียนเอง (ประเมินราว 150 บรรทัด) | ทางเลือกคือ `tdewolff/font` (MIT) แต่ดึง `golang/freetype` ที่ต้องใส่ credit ตาม FTL |
+| ตัดข้อความตาม grapheme | `github.com/rivo/uniseg` (MIT) | แทน `Intl.Segmenter` ใน `fitWidth` |
 | เทสต์ | `testcontainers-go` (โมดูล postgres) | ห้าม mock Postgres เหมือนเดิม |
 | เครื่องมือ (ไม่อยู่ใน binary) | `golangci-lint`, `govulncheck` | |
 
@@ -104,6 +107,30 @@
    **ทางสำรองถ้าไม่ผ่าน:** เรียก Chromium แบบ headless สร้าง PDF จาก HTML (image ใหญ่ขึ้นมาก) หรือเก็บ service PDF ตัวเล็กที่เป็น Node ไว้ตัวเดียว ทั้งสองทางควรถามก่อนเลือก
 2. **Excel ด้วย excelize** อ่านไฟล์จาก `generate-sample-import` และไฟล์ทดสอบใน `test/` แล้วได้ผลเหมือน `exceljs` โดยเฉพาะเรื่องที่เพิ่งแก้: การปฏิเสธ zip ที่ขนาดหลังแตกไม่ตรงกับที่ตรวจไว้ (#96) และเลขที่มี 0 นำหน้าที่ต้องอ่านตามที่ Excel แสดง (#97) รวมทั้งเขียนไฟล์ export ที่เปิดใน Excel แล้วหน้าตาเหมือนเดิม
 3. **argon2** hash จาก Go verify กับ Node ได้ และกลับกัน (ด้วย PHC string เดียวกัน) แม้ยังไม่มีข้อมูลจริง แต่ข้อนี้ทำให้ E2E กับ seed ใช้ hash ร่วมกันได้
+
+#### ผล G0
+
+**ผ่านทั้งสามข้อ (2026-12-04)** ทดลองด้วย Go 1.27.4 ใน module ทดลองแยกต่างหาก (branch `spike/go-g0` ไม่ merge) ข้อมูลทั้งหมดเป็นข้อมูลสมมติ dependency ที่ลองยังไม่ได้เพิ่มเข้าโปรเจกต์ รออนุมัติตาม D6
+
+| ข้อ | ผล | ใช้อะไร |
+|---|---|---|
+| PDF ภาษาไทย | ผ่าน ต้องเขียนตัวเขียน PDF เอง | `go-text/typesetting` + writer ของเราเอง |
+| Excel | ผ่าน | `excelize` |
+| argon2 | ผ่าน | `golang.org/x/crypto/argon2` |
+
+**PDF:** สร้างรายชื่อสมมติชุดเดียวกัน (53 คน 2 ชุมนุม มีชื่อที่มี ปิ่น ที่ ปี่ ฝั่ง ฟื้น ฬิ่น ญู ฐุ ฎุ ก่/กี่ น้ำ ค่ำ ทำ ศักดิ์ ชื่อที่ต้องตัด "…" และหัวข้อที่ต้องตัดบรรทัด) ด้วย `name-list-pdf.ts` จริงเป็นต้นแบบ แล้วเทียบกับ Go สามแบบ
+
+- `go-pdf/fpdf` **ไม่ผ่าน**: ไม่มี shaping วรรณยุกต์ทับสระบน ไม่หลบหางของ ป ฝ ฟ ฬ และ ญ ฐ ไม่ตัดหาง
+- `tdewolff/canvas` **ไม่ผ่าน**: shaping ถูก แต่ตัวเขียน PDF ทิ้ง offset ของเครื่องหมาย และ copy ข้อความแล้วตัวอักษรบางตัวหาย (และดึง `golang/freetype` ที่เป็น FTL/GPLv2 มาด้วย)
+- `go-text/typesetting` + writer เอง **ผ่านทุกเกณฑ์**: ตำแหน่งทุก glyph ต่างจาก pdfkit ไม่เกิน 0.001 pt, ทั้ง 297 บรรทัดตรงกับ pdfkit (จุดตัด "…", การตัดบรรทัดหัวข้อ, การขึ้นหน้าใหม่) และมี ActualText แบบเดียวกับ pdfkit ทำให้ `test/support/pdf.ts` อ่านข้อความได้ตรงกับ pdfkit 297/297 บรรทัด writer (Type0 / CIDFontType2 / Identity-H, ฝังฟอนต์ TrueType, ToUnicode, ActualText) ใน spike ใช้ราว 320 บรรทัด และโค้ดเชื่อมกับ shaping ราว 90 บรรทัด ไม่รวม layout
+
+ทางสำรอง (ไม่ต้องใช้แล้ว แต่จดไว้): แก้ (fork) canvas ให้ใช้ offset และ map glyph ทางเลือกใน ToUnicode หรือเก็บ pdfkit เป็น service Node ตัวเล็กเฉพาะ export PDF
+
+**Excel:** port `workbook.ts` เป็น Go บน excelize แล้วเทียบแบบ deep-equal กับ `readImportWorkbook` ของ Node ตรงกันทุกไฟล์ ทั้งไฟล์จาก `generate-sample-import` และไฟล์ที่รวมเคสยาก (เลขรูปแบบ `00000` ตาม #97 ทั้งตัวเลขและสูตร, rich text, สูตรที่มี/ไม่มีค่าที่คำนวณไว้, เซลล์ error, วันที่, hyperlink, ทศนิยม, `1e21`, หัวคอลัมน์มีช่องว่าง, คอลัมน์ซ้ำ) zip อันตรายในเทสต์ของ `xlsx-file.test.ts` (#96) ได้ error code ปลายทางเหมือน Node ทุกเคส เพราะใน Go ตัว guard กับ excelize ใช้ `archive/zip` ตัวเดียวกันอ่าน byte ชุดเดียวกัน ส่วนการเขียน excelize ทำได้ครบทุกอย่างที่ template และ export ใช้ และเก็บข้อความที่ขึ้นต้นด้วย `=` เป็นข้อความ ไม่ใช่สูตร
+
+**argon2:** hash จาก `password.ts` verify ใน Go ได้และกลับกัน ทั้งรหัสอังกฤษและไทย PHC string ตรงกันทุกส่วน (`v=19`, base64 ไม่มี padding, memory เป็น KiB)
+
+**สิ่งที่ G0 เจอและต้องทำในขั้นหลัง:** ใส่ไว้ใน G7 และ G8 ด้านล่างแล้ว
 
 ### G1: โครงพื้นฐาน
 
@@ -153,12 +180,22 @@
 - **ทำ:** ยืนยัน import ล็อกทุกรอบที่เกี่ยวข้องด้วย `lockRoundsForImport` เรียง id จากน้อยไปมากต่อจาก import lock และต้องได้ lock ครบก่อนแตะแถวใด, promote ทีละรอบที่ล็อกไว้, การออกรหัสเริ่มต้นและรีเซ็ตรหัสถือ import lock ก่อน row lock, ขีดจำกัดขนาดไฟล์และ zip, `assertSameOrigin` ใน route อัปโหลด, normalize ผ่าน golden vectors, subcommand `generate-template` และ `generate-sample-import` (ไม่อยู่ใน image production เหมือนเดิม)
 - **เทสต์ที่ย้าย:** `admin-import`, `admin-import-commit`, `import-commit-round-locks`, `import-template`, `xlsx-file`, `sample-import`, `sample-import-commit`, `admin-initial-passwords`, `initial-passwords-import-lock`, `admin-password-reset`
 - **ทำเพิ่ม:** แปลงเคสใน `packages/shared/test/` เป็น golden vectors (ทำก่อนขั้นนี้ได้ในวันที่สะดวก)
+- **จาก G0:**
+  - guard ต้องแตก stream เองด้วย `f.OpenRaw()` + `compress/flate` แบบมีเพดาน เหมือน `xlsx-file.ts` ถ้าใช้ `f.Open()` ธรรมดา `archive/zip` จะหยุด stream ที่ยาวเกินขนาดที่ประกาศด้วย `ErrFormat` ก่อน zip bomb ที่ปลอมขนาดจึงได้ `invalid_workbook` แทน `file_too_large`
+  - เปิดไฟล์ด้วย `UnzipSizeLimit` = `UnzipXMLSizeLimit` = เพดานของ import (30 MB) ค่าเริ่มต้นของ excelize เขียน worksheet ที่ใหญ่กว่า 16 MB ลงไฟล์ชั่วคราว ซึ่งชนกับ `read_only` ใน compose
+  - zip โครงสร้างแปลก (จำนวน entry ไม่ตรง, มีช่องว่างก่อน directory, disk number) Node ปฏิเสธที่ guard ส่วน Go ปฏิเสธที่ excelize ได้ code เดียวกัน ถ้าต้องการให้ปฏิเสธที่ขั้นเดียวกันให้ port การตรวจของ `readCentralDirectory` มาด้วย
+  - excelize ไม่ยอมรับชื่อชีตที่มี `[ ]` ต้อง port ตัวทำชื่อชีตของ `sheet.ts`
 
 ### G8: export Excel/PDF
 
 - **สเปก:** `export/` ทั้งโฟลเดอร์, `services/name-lists.ts`, `routes/admin-export.ts`, [Export รายชื่อ](excel.md#export-รายชื่อ)
 - **ทำ:** `escapeCellText` ที่เดียว (กฎข้อ 8), รายห้องมีนักเรียนทุกคนรวมคนที่ยังไม่ลง, เลขหน้านับใหม่ต่อชุมนุม/ห้อง, ฟอนต์ Sarabun และ `OFL.txt` ฝังใน binary ด้วย `embed`, `409 export_outdated`, `404 nothing_to_export`
-- **เทสต์ที่ย้าย:** `admin-export`, `escape-cell` และตัวอ่าน PDF สำหรับเทสต์ที่เขียนใหม่ตาม library ที่เลือกใน G0
+- **เทสต์ที่ย้าย:** `admin-export`, `escape-cell` และตัวอ่าน PDF สำหรับเทสต์ (writer ของเราใช้รูปแบบเดียวกับ pdfkit ตัวอ่านใน `test/support/pdf.ts` จึง port ตรงได้)
+- **จาก G0:**
+  - PDF ใช้ `go-text/typesetting` + writer ของเราเอง และ subset ฟอนต์พร้อมใส่ tag ชื่อฟอนต์ (`XXXXXX+Sarabun-…`) ซึ่งเป็นแบบที่ภาพตรงกับ pdfkit ทุก pixel (ฝังทั้งฟอนต์ไฟล์ราว 105 KB ส่วน subset ราว 30 KB ขณะที่ pdfkit 26 KB)
+  - ตัวจัดรูปวันที่ พ.ศ. เวลาไทยใน footer ต้องเขียนเอง เพราะ Go ไม่มี ICU แบบ `Intl.DateTimeFormat`
+  - เพิ่มเทสต์ชื่อยาวหลายแบบสำหรับการตัดตาม grapheme (`uniseg` แทน `Intl.Segmenter`) และเทสต์ว่า shape ทั้งบรรทัด (Go) ได้ความกว้างเท่ากับ shape ทีละคำ (pdfkit) ใน spike มีชื่อที่ต้องตัดแค่ชื่อเดียว
+  - เทสต์ฝั่ง Go ต้องอ่านไฟล์ export ด้วย excelize เพราะ exceljs อ่าน `docProps/core.xml` ที่ excelize เขียนไม่ได้ (exceljs เข้มเรื่อง prefix `cp:` ส่วนไฟล์ถูกต้องตามมาตรฐาน)
 
 ### G9: cutover
 
@@ -195,7 +232,7 @@
 
 | ความเสี่ยง | ผลกระทบ | ทางรับมือ |
 |---|---|---|
-| PDF ภาษาไทยใน Go วางสระ/วรรณยุกต์ไม่ถูก | รายชื่อที่พิมพ์ให้ครูอ่านไม่ได้ | spike G0 ข้อ 1 ก่อนลงแรง มีทางสำรองสองทาง |
+| PDF ภาษาไทยใน Go วางสระ/วรรณยุกต์ไม่ถูก | รายชื่อที่พิมพ์ให้ครูอ่านไม่ได้ | **ปิดแล้ว:** G0 ผ่านด้วย `go-text/typesetting` + writer เอง เหลือความเสี่ยงที่ writer เป็นโค้ดของเราเอง จึงต้องมีเทสต์เทียบกับข้อความและความกว้างที่คาดไว้ใน G8 |
 | Go รับ request ที่ Zod ปฏิเสธ (field เกิน, key ผิดตัวพิมพ์, PATCH สามสถานะ) | กฎข้อ 5 รั่วโดยไม่มีเทสต์ไหนล้ม | `DisallowUnknownFields` ทุก request และเทสต์ของทั้งสามเรื่องใน G1 |
 | กฎ normalize สองชุด (Zod กับ Go) ไม่ตรงกัน | import ได้ข้อมูลต่างจากที่หน้าเว็บตรวจ | golden vectors ที่ทั้งสองฝั่งรัน |
 | ลำดับ lock ผิดตอนเขียนใหม่ | deadlock หรือรับเกินจำนวน | port concurrency test และ lock-waiter test ทุกตัว อ่าน `round-lock.ts` ก่อนเขียน G3 |
