@@ -221,6 +221,32 @@ export const createRoundBatch = async (
   return rows.map((row) => toRound(row, now));
 };
 
+// A later term's import may move a student who holds a seat or an entry in a closed round of an
+// earlier term up a grade (import-plan.ts). Such a round must stay closed: reopened, it would give
+// a seat or a queue place to someone outside its grade, and the engine (which skips that entry)
+// and a register (which counts it as a waiter) would leave the club with a free seat and a queue.
+// Checked after the UPDATE, by the same clock and under the same locks: the import lock keeps any
+// import from moving a student in between, and the throw rolls the edit back. A round that was
+// not closed cannot have such a student (the import refuses to move them), so this only ever
+// refuses a reopen.
+const assertNoMovedStudents = async (db: Queryable, roundId: number): Promise<void> => {
+  const { rows } = await db.query<{ moved: boolean }>(
+    `SELECT EXISTS (
+       SELECT 1
+       FROM rounds ro
+       JOIN (
+         SELECT round_id, student_id FROM registrations WHERE round_id = $1
+         UNION ALL
+         SELECT round_id, student_id FROM waitlist_entries WHERE round_id = $1
+       ) h ON h.round_id = ro.id
+       JOIN student_profiles sp ON sp.user_id = h.student_id
+       WHERE ro.id = $1 AND ro.closes_at > statement_timestamp() AND sp.grade <> ro.grade
+     ) AS moved`,
+    [roundId],
+  );
+  if (rows[0]?.moved === true) throw new AppError(ERROR_CODES.roundStudentsMoved);
+};
+
 // Only the window and max_active are updatable; term and grade identify the round. A half-given
 // window is checked against the stored half by the CHECK (closes_at > opens_at) constraint.
 //
@@ -275,6 +301,7 @@ export const updateRound = async (
     [id, opensAt ?? null, closesAt ?? null, maxActive ?? null, maxActive !== undefined],
   );
   if (updated.length === 0) throw new AppError(ERROR_CODES.notFound, 'Round not found');
+  await assertNoMovedStudents(db, id);
   // Outside runRoundWrite's error mapping: a fault in the engine is never a validation error.
   const promotions = await promoteWaitlist(db, { roundId: id, actorId });
   // Read after promoting: each waiter promoted without a club of their own adds to the totals.
