@@ -525,6 +525,53 @@ describe('promotion by admin writes', () => {
       expect(log).not.toContain('นักเรียนสมมติ');
     });
 
+    // A later term's import may move a student who holds a seat or an entry in a closed round of an
+    // earlier term up a grade (import-plan.ts). Reopening that round would bring back a seat or a
+    // queue place for someone outside its grade: the engine skips such an entry, while a register
+    // still counts it as a waiter, so the club would keep a free seat and a queue.
+    describe('when a student of the closed round moved to another grade', () => {
+      const moveUp = async (studentId: number) => {
+        await pool.query('UPDATE student_profiles SET grade = grade + 1 WHERE user_id = $1', [
+          studentId,
+        ]);
+      };
+      const windowOf = async (roundId: number) => {
+        const { rows } = await pool.query<{ closes_at: Date }>(
+          'SELECT closes_at FROM rounds WHERE id = $1',
+          [roundId],
+        );
+        return rows[0]?.closes_at;
+      };
+
+      it.each([
+        ['a waiter', (club: { queue: number[] }) => club.queue[0]!],
+        ['a seat holder', (club: { holders: number[] }) => club.holders[0]!],
+      ])('refuses to reopen it when %s moved, changing nothing', async (_label, pick) => {
+        const club = await closedClubWithSeatsAndWaiters();
+        await moveUp(pick(club));
+        const closesAt = await windowOf(club.roundId);
+
+        const response = await patchRound(club.roundId, reopen);
+
+        expect(response.statusCode).toBe(409);
+        expect(codeOf(response)).toBe('round_students_moved');
+        expect(await windowOf(club.roundId)).toEqual(closesAt);
+        expect(await queueOf(club.clubId)).toEqual(club.queue);
+        expect(await promoteEvents()).toEqual([]);
+        expect(auditLines('round.update')).toEqual([]);
+      });
+
+      it('still allows an edit that leaves the round closed', async () => {
+        const club = await closedClubWithSeatsAndWaiters();
+        await moveUp(club.queue[0]!);
+
+        const response = await patchRound(club.roundId, { maxActive: 5 });
+
+        expect(response.statusCode).toBe(200);
+        expect(roundOf(response)).toMatchObject({ status: 'closed', maxActive: 5 });
+      });
+    });
+
     it('promotes nobody and changes nothing when the window is refused', async () => {
       const { roundId, clubId, queue } = await closedClubWithSeatsAndWaiters();
 

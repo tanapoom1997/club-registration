@@ -430,6 +430,25 @@ describe('admin rounds page', () => {
     expect(row?.textContent).toContain('18:00');
   });
 
+  it('says why a closed round whose students moved up a grade cannot be reopened', async () => {
+    const round = roundFixture({ status: 'closed' });
+    mockRoundsApi([round], {
+      'PATCH /api/admin/rounds/1': () =>
+        Response.json({ code: 'round_students_moved', message: 'moved' }, { status: 409 }),
+    });
+    renderAt('/admin/rounds');
+    const form = await openEditor(round);
+
+    fireEvent.change(within(form).getByLabelText('เวลาปิด (เวลาไทย)'), {
+      target: { value: '2026-12-01T18:00' },
+    });
+    fireEvent.click(within(form).getByRole('button', { name: 'บันทึกการแก้ไข' }));
+
+    expect((await within(form).findByRole('alert')).textContent).toBe(
+      'เปิดรอบนี้อีกไม่ได้ เพราะมีนักเรียนที่ลงหรืออยู่ในรายชื่อรอของรอบนี้ถูกย้ายไปชั้นอื่นแล้วจากการนำเข้าภาคเรียนถัดมา',
+    );
+  });
+
   it('asks for confirmation before changing the times of an open round', async () => {
     const round = roundFixture({ status: 'open' });
     const fetchMock = mockRoundsApi([round]);

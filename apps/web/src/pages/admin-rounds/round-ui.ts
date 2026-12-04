@@ -17,6 +17,8 @@ const ERROR_MESSAGES: Readonly<Record<string, string>> = Object.freeze({
   [ERROR_CODES.roundNotEmpty]: 'ลบไม่ได้ เพราะรอบนี้มีชุมนุม ข้อมูลการลงทะเบียน หรือมีนักเรียนเข้าคิวแล้ว',
   [ERROR_CODES.validationError]: 'ข้อมูลไม่ถูกต้อง ตรวจสอบว่าเวลาปิดอยู่หลังเวลาเปิด',
   [ERROR_CODES.notFound]: 'ไม่พบรอบนี้ อาจถูกลบไปแล้ว',
+  [ERROR_CODES.roundStudentsMoved]:
+    'เปิดรอบนี้อีกไม่ได้ เพราะมีนักเรียนที่ลงหรืออยู่ในรายชื่อรอของรอบนี้ถูกย้ายไปชั้นอื่นแล้วจากการนำเข้าภาคเรียนถัดมา',
   [ERROR_CODES.forbidden]: 'บัญชีนี้ไม่มีสิทธิ์จัดการรอบลงทะเบียน',
 });
 

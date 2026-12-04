@@ -27,6 +27,9 @@ export const ERROR_CODES = Object.freeze({
   // A round some of whose registered students have since moved to another grade (a later term's
   // import): the lists read current profiles, so they would no longer describe the round.
   exportOutdated: 'export_outdated',
+  // A round edit that would reopen a closed round where a seat holder or waiter has since moved
+  // to another grade (a later term's import).
+  roundStudentsMoved: 'round_students_moved',
   studentProfileMissing: 'student_profile_missing',
   clubFull: 'club_full',
   alreadyRegistered: 'already_registered',

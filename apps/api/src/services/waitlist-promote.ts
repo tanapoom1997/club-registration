@@ -34,7 +34,9 @@ import { moveRegistration, releaseSeat } from './seats.js';
 // student to another grade holds the lock of every round that has not closed yet
 // (lockRoundsForImport), this round included until it closes, so it cannot run in between. It
 // is a backstop: the import refuses to change the grade of a student with an entry in such a
-// round (import-plan.ts), so in a round that has not closed every entry is in the round's grade.
+// round (import-plan.ts), and a round edit refuses to reopen a closed round holding an entry of a
+// student moved since (rounds.ts), so in a round that has not closed every entry is in the round's
+// grade.
 
 export type Promotion = { studentId: number; clubId: number; fromClubId: number | null };
 
