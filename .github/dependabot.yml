@@ -25,6 +25,21 @@ updates:
       - dependency-name: '@types/node'
         update-types: [version-update:semver-major]
 
+  # The Go api (apps/api-go, docs/go-migration.md). golangci-lint and govulncheck are not in
+  # go.mod: they run as `go run <module>@<version>` from apps/api-go/package.json, so their pins
+  # are bumped by hand there.
+  - package-ecosystem: gomod
+    directory: /apps/api-go
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:17'
+      timezone: Asia/Bangkok
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

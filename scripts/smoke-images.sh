@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Builds the production images (Dockerfile targets api and web), runs them the way production
 # does (postgres + migrate + api + Caddy on one Docker network) and checks what the browser and
-# the operator rely on. Needs only Docker (with BuildKit) and curl. Run from anywhere:
+# the operator rely on. Then does the same for the Go api's image (target api-go, the rewrite in
+# docs/go-migration.md) against the same database. Needs only Docker (with BuildKit) and curl.
+# Run from anywhere:
 #
 #   scripts/smoke-images.sh
 #
@@ -20,6 +22,9 @@ source scripts/lib/smoke-common.sh
 readonly POSTGRES_IMAGE='postgres:18-alpine'
 readonly API_IMAGE='club-registration-api:smoke'
 readonly WEB_IMAGE='club-registration-web:smoke'
+readonly API_GO_IMAGE='club-registration-api-go:smoke'
+# The nonroot user of the distroless base image.
+readonly DISTROLESS_NONROOT_UID=65532
 # docker stop's grace period; graceful shutdown must finish well inside it.
 readonly STOP_TIMEOUT_S=10
 readonly MAX_STOP_S=5
@@ -29,11 +34,13 @@ network="${run_id}-net"
 pg_container="${run_id}-postgres"
 api_container="${run_id}-api"
 web_container="${run_id}-web"
+api_go_container="${run_id}-api-go"
 work_dir="$(mktemp -d)"
 
 cleanup() {
   # -v: postgres keeps its data in an anonymous volume, which would otherwise outlive the run.
-  docker rm -f -v "$web_container" "$api_container" "$pg_container" >/dev/null 2>&1 || true
+  docker rm -f -v "$api_go_container" "$web_container" "$api_container" "$pg_container" \
+    >/dev/null 2>&1 || true
   docker network rm "$network" >/dev/null 2>&1 || true
   rm -rf "$work_dir"
 }
@@ -54,9 +61,17 @@ header_count() { grep -ciE "^$2:" "$work_dir/$1.headers" || true; }
 body_contains() { grep -qF -- "$2" "$work_dir/$1.body"; }
 in_api_image() { docker run --rm --entrypoint sh "$API_IMAGE" -c "$1"; }
 pid1_uid() { docker exec "$1" cat /proc/1/status | awk '/^Uid:/ { print $2 }'; }
+# Distroless has no cat: read PID 1 of the container from a postgres container in its PID namespace.
+pid1_uid_from_outside() {
+  docker run --rm --pid "container:$1" --entrypoint cat "$POSTGRES_IMAGE" /proc/1/status |
+    awk '/^Uid:/ { print $2 }'
+}
 
 api_healthy() {
   [[ "$(docker inspect -f '{{.State.Health.Status}}' "$api_container")" == healthy ]]
+}
+api_go_healthy() {
+  [[ "$(docker inspect -f '{{.State.Health.Status}}' "$api_go_container")" == healthy ]]
 }
 
 build_args=()
@@ -66,8 +81,9 @@ if [[ -n "$extra_ca" && -s "$extra_ca" ]]; then
 fi
 
 log 'Building images'
-docker build "${build_args[@]}" --target api -t "$API_IMAGE" .
-docker build "${build_args[@]}" --target web -t "$WEB_IMAGE" .
+docker build ${build_args[@]+"${build_args[@]}"} --target api -t "$API_IMAGE" .
+docker build ${build_args[@]+"${build_args[@]}"} --target web -t "$WEB_IMAGE" .
+docker build ${build_args[@]+"${build_args[@]}"} --target api-go -t "$API_GO_IMAGE" .
 
 log 'Starting postgres'
 docker network create "$network" >/dev/null
@@ -202,9 +218,56 @@ check 'api exited with code 0 (not killed)' \
   test "$(docker inspect -f '{{.State.ExitCode}}' "$api_container")" -eq 0
 check 'api logged its shutdown' bash -c "docker logs '$api_container' 2>&1 | grep -q 'shutting down'"
 
+log 'Go api (api-go): migrate, refuse the owner, serve, stop'
+# The database Node migrated above is up to date for Go (one pgmigrations table for both).
+go_migrate_output="$(docker run --rm --network "$network" -e DATABASE_URL -e APP_DB_PASSWORD \
+  "$API_GO_IMAGE" migrate 2>&1)" || true
+check 'api-go migrate finds nothing to do on the database Node migrated' \
+  grep -q '"msg":"no pending migrations"' <<<"$go_migrate_output"
+docker exec "$pg_container" psql -q -U club -d club -c 'CREATE DATABASE club_go' >/dev/null
+go_migrate_output="$(DATABASE_URL="${DATABASE_URL%/club}/club_go" docker run --rm \
+  --network "$network" -e DATABASE_URL -e APP_DB_PASSWORD "$API_GO_IMAGE" migrate 2>&1)" || true
+check 'api-go migrate applies the migrations to an empty database' \
+  grep -q '"msg":"migrations applied"' <<<"$go_migrate_output"
+check 'api-go migrate sets the club_app login' \
+  grep -q 'club_app login set from APP_DB_PASSWORD' <<<"$go_migrate_output"
+
+# APP_ENV=production comes from the image. Output is kept for the check, never printed.
+owner_rc=0
+owner_output="$(docker run --rm --network "$network" -e DATABASE_URL -e JWT_SECRET \
+  "$API_GO_IMAGE" 2>&1)" || owner_rc=$?
+check 'api-go exits non-zero with the owner DATABASE_URL' test "$owner_rc" -ne 0
+check 'api-go names club_app as the role it must use' \
+  grep -q 'the api must connect as club_app' <<<"$owner_output"
+
+DATABASE_URL="$APP_DATABASE_URL" docker run -d --name "$api_go_container" --network "$network" \
+  -p 127.0.0.1::3000 -e DATABASE_URL -e JWT_SECRET -e TRUST_PROXY=true "$API_GO_IMAGE" >/dev/null
+api_go_port="$(docker port "$api_go_container" 3000/tcp | head -n 1 | sed 's/.*://')"
+wait_for 'api-go healthcheck' 60 api_go_healthy
+check 'api-go container reports healthy (HEALTHCHECK runs club-api healthcheck)' api_go_healthy
+curl -sS -o "$work_dir/go_health.body" -D "$work_dir/go_health.headers" -w '%{http_code}' \
+  "http://127.0.0.1:${api_go_port}/api/health" >"$work_dir/go_health.status"
+check 'api-go /api/health is 200' status_is go_health 200
+check 'api-go /api/health reports database up' body_contains go_health '"database":"up"'
+check 'api-go sends the helmet headers' header_matches go_health x-frame-options SAMEORIGIN
+check "api-go runs as the distroless nonroot user (uid ${DISTROLESS_NONROOT_UID})" \
+  test "$(pid1_uid_from_outside "$api_go_container")" = "$DISTROLESS_NONROOT_UID"
+
+log 'Stopping api-go (graceful shutdown)'
+started_at="$(date +%s)"
+docker stop -t "$STOP_TIMEOUT_S" "$api_go_container" >/dev/null
+stop_seconds=$(($(date +%s) - started_at))
+check "api-go stopped within ${MAX_STOP_S}s (took ${stop_seconds}s)" \
+  test "$stop_seconds" -le "$MAX_STOP_S"
+check 'api-go exited with code 0 (not killed)' \
+  test "$(docker inspect -f '{{.State.ExitCode}}' "$api_go_container")" -eq 0
+check 'api-go logged its shutdown' \
+  bash -c "docker logs '$api_go_container' 2>&1 | grep -q 'shutting down'"
+
 log 'Image sizes'
 docker image ls --format '  {{.Repository}}:{{.Tag}}  {{.Size}}' "$API_IMAGE"
 docker image ls --format '  {{.Repository}}:{{.Tag}}  {{.Size}}' "$WEB_IMAGE"
+docker image ls --format '  {{.Repository}}:{{.Tag}}  {{.Size}}' "$API_GO_IMAGE"
 
 if ((failures > 0)); then
   log "${failures} check(s) failed"
@@ -212,6 +275,8 @@ if ((failures > 0)); then
   docker logs "$api_container" 2>&1 | tail -n 50
   echo '--- web logs ---'
   docker logs "$web_container" 2>&1 | tail -n 50
+  echo '--- api-go logs ---'
+  docker logs "$api_go_container" 2>&1 | tail -n 50
   exit 1
 fi
 log 'All checks passed'

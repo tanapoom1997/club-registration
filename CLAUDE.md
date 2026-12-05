@@ -76,9 +76,19 @@ pnpm test:coverage      # เหมือน pnpm test + coverage (v8) ล้ม
 pnpm audit:deps         # ล้มถ้า lockfile มี advisory ระดับ high/critical ที่ไม่ได้ ignore (ไม่ต้อง install)
 pnpm e2e                # Playwright (e2e/): Chromium กับ web + api + Postgres (Testcontainers) ด้วยข้อมูลสมมติ ต้องเปิด Docker และมี Chromium ของ Playwright
 pnpm build
-scripts/smoke-images.sh   # build image api + web แล้วรันกับ Postgres จริง ตรวจ health/headers/non-root/shutdown (ต้องเปิด Docker)
+scripts/smoke-images.sh   # build image api + web (+ api-go) แล้วรันกับ Postgres จริง ตรวจ health/headers/non-root/shutdown (ต้องเปิด Docker)
 scripts/smoke-compose.sh  # รัน compose.prod.yml ทั้ง stack ผ่าน HTTPS (CA ภายในของ Caddy) พอร์ต 18080/18443 แล้วลบทิ้ง
 scripts/smoke-backup.sh   # backup/restore จริงกับ stack (:80, พอร์ต 18081/18444) + MinIO เป็น S3 ด้วยข้อมูลสมมติ แล้วลบทิ้ง
+```
+
+Go api ระหว่างย้าย (`apps/api-go`, [docs/go-migration.md](docs/go-migration.md)) ต้องมี Go ตาม `toolchain` ใน `go.mod` คำสั่ง root ข้างบน (`typecheck`, `lint`, `test`, `test:coverage`, `build`) รวม Go แล้วผ่าน `apps/api-go/package.json` เครื่องมือ pin เวอร์ชันใน `package.json` นั้นและรันด้วย `go run <module>@<version>`
+
+```bash
+pnpm --filter api-go test     # go test -race ./... (Testcontainers ต้องเปิด Docker เทสต์ interop รัน migrate ของ Node ด้วย Node 24)
+pnpm --filter api-go lint     # go mod tidy -diff + golangci-lint (.golangci.yml)
+pnpm audit:go                 # govulncheck
+(cd apps/api-go && go generate ./migrations)   # copy migration ใหม่จาก apps/api/migrations (เทสต์ล้มถ้าสองที่ไม่ตรงกัน)
+(cd apps/api-go && go run ./cmd/club-api serve)   # หรือ migrate / healthcheck: env ชุดเดียวกับ Node แต่ APP_ENV แทน NODE_ENV และไม่อ่าน .env เอง
 ```
 
 Production (บนเครื่องจริง รายละเอียดดู [docs/operations.md](docs/operations.md#compose-ของ-production-o2)) ใช้ `compose.prod.yml` คู่กับ env file เสมอ ทุก service ใช้ `<<: *hardening` (`cap_drop: [ALL]`, `no-new-privileges`, `read_only` + tmpfs เท่าที่ต้องเขียน postgres รันเป็น uid 70) service ใหม่ต้องใส่ด้วย ไฟล์จริง `deploy/production.env` (gitignored ด้วย `*.env`) ทำจาก `deploy/production.env.example` ห้าม commit ค่าจริง และ `docker-compose.yml` ยังเป็น Postgres ของ dev อย่างเดียว
@@ -241,7 +251,7 @@ backup/restore ([docs/operations.md](docs/operations.md#backup-และ-restore
 - `tsconfig`: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `verbatimModuleSyntax`, `isolatedModules`
 - ESLint เปิดอย่างน้อย: `@typescript-eslint/no-floating-promises`, `no-misused-promises`, `no-explicit-any`, `consistent-type-imports`, `eqeqeq`, `no-restricted-imports` (กัน web↔api import กัน)
 - `apps/web`: `react-hooks` recommended (`exhaustive-deps` เป็น error เพราะ warning ไม่ทำให้ `pnpm lint`/CI ล้ม) และ `jsx-a11y` recommended (`<Label>` ถูกตรวจเหมือน `<label>`) ข้าม rule ได้เฉพาะ `eslint-disable-next-line <rule>` บรรทัดเดียวพร้อมเหตุผลในคอมเมนต์ ห้ามปิดทั้งไฟล์
-- CI/ก่อน commit ต้องผ่าน `typecheck` + `lint` + `test` ห้าม merge ถ้าแดง CI อยู่ที่ `.github/workflows/ci.yml` (job `check`: `scripts/check-no-data-files.sh`, `scripts/lint-shell.sh`, format:check, typecheck, lint, test:coverage, build และ job `images`: `scripts/smoke-images.sh`, `scripts/smoke-compose.sh` แล้ว `scripts/smoke-backup.sh` และ job `e2e`: `pnpm e2e` ทุกตัวรันในเครื่องด้วยคำสั่งเดียวกันได้) รันทุก PR และทุก push เข้า `main` ส่วน `.github/workflows/audit.yml` รัน `pnpm audit:deps` ทุก PR, push เข้า `main` และทุกวัน action pin ด้วย commit SHA ถ้าเพิ่มขั้นตอนให้รันซ้ำในเครื่องได้ด้วยคำสั่ง `pnpm` เดียวกัน
+- CI/ก่อน commit ต้องผ่าน `typecheck` + `lint` + `test` ห้าม merge ถ้าแดง CI อยู่ที่ `.github/workflows/ci.yml` (job `check`: `scripts/check-no-data-files.sh`, `scripts/lint-shell.sh`, format:check, typecheck, lint, test:coverage, build และ job `images`: `scripts/smoke-images.sh`, `scripts/smoke-compose.sh` แล้ว `scripts/smoke-backup.sh` และ job `e2e`: `pnpm e2e` ทุกตัวรันในเครื่องด้วยคำสั่งเดียวกันได้) รันทุก PR และทุก push เข้า `main` ส่วน `.github/workflows/audit.yml` รัน `pnpm audit:deps` และ `pnpm audit:go` ทุก PR, push เข้า `main` และทุกวัน action pin ด้วย commit SHA ถ้าเพิ่มขั้นตอนให้รันซ้ำในเครื่องได้ด้วยคำสั่ง `pnpm` เดียวกัน
 
 ### Security
 - Password hash ด้วย **argon2id** (`crypto.argon2` ของ Node, เก็บเป็น PHC string) ห้าม MD5/SHA ธรรมดา เทียบด้วย `timingSafeEqual`
@@ -251,7 +261,7 @@ backup/restore ([docs/operations.md](docs/operations.md#backup-และ-restore
 - Route เขียนที่ไม่ได้รับ JSON (เช่น multipart อัปโหลด ซึ่ง form ข้ามเว็บส่งได้โดยไม่มี preflight) ต้องเรียก `assertSameOrigin` (`apps/api/src/http/same-origin.ts`) ใน preHandler
 - Validate input ทุกจุดด้วย Zod ที่ขอบระบบ (body, query, params, ไฟล์ที่อัปโหลด) ไม่เชื่อข้อมูลภายนอก
 - Error response ไม่เปิดเผย stack trace หรือข้อความจาก DB ให้ client
-- Dependency: ใช้ lockfile และ `pnpm install --frozen-lockfile` ใน CI/Docker, Docker รันด้วย non-root user, `pnpm audit:deps` ล้มเมื่อมี advisory ระดับ high/critical การ ignore advisory ทำได้เฉพาะตัวที่ยังไม่มีเวอร์ชันแก้และเข้าไม่ถึง app ใส่ใน `auditConfig.ignoreGhsas` ของ `pnpm-workspace.yaml` พร้อมเหตุผล และลบทันทีที่มีเวอร์ชันแก้ ห้ามลด `--audit-level` เพื่อให้ผ่าน Dependabot (`.github/dependabot.yml`) เปิด PR อัปเดต npm และ GitHub Actions ทุกสัปดาห์ ([docs/operations.md](docs/operations.md#dependency-audit))
+- Dependency: ใช้ lockfile และ `pnpm install --frozen-lockfile` ใน CI/Docker, Docker รันด้วย non-root user, `pnpm audit:deps` ล้มเมื่อมี advisory ระดับ high/critical การ ignore advisory ทำได้เฉพาะตัวที่ยังไม่มีเวอร์ชันแก้และเข้าไม่ถึง app ใส่ใน `auditConfig.ignoreGhsas` ของ `pnpm-workspace.yaml` พร้อมเหตุผล และลบทันทีที่มีเวอร์ชันแก้ ห้ามลด `--audit-level` เพื่อให้ผ่าน Dependabot (`.github/dependabot.yml`) เปิด PR อัปเดต npm, Go module (`apps/api-go`) และ GitHub Actions ทุกสัปดาห์ ([docs/operations.md](docs/operations.md#dependency-audit))
 
 ### Database
 - Timestamp ใช้ `timestamptz` เสมอ เก็บเป็น UTC แปลงเวลาไทยที่ชั้นแสดงผล
