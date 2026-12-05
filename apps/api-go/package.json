@@ -1,0 +1,13 @@
+{
+  "name": "api-go",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "typecheck": "go vet ./...",
+    "lint": "go mod tidy -diff && go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 run",
+    "test": "go test -race ./...",
+    "test:coverage": "scripts/test-coverage.sh",
+    "build": "go build -trimpath -o dist/club-api ./cmd/club-api",
+    "vulncheck": "go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./..."
+  }
+}

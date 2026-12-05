@@ -27,3 +27,5 @@
 apps/api/test
 **/*.test.ts
 **/*.test.tsx
+**/*_test.go
+**/testdata

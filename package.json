@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "pnpm --filter api migrate && pnpm --filter api seed-dev && pnpm --filter api --filter web --parallel run dev",
     "typecheck": "pnpm -r typecheck",
-    "lint": "eslint .",
+    "lint": "eslint . && pnpm --filter api-go lint",
     "lint:sh": "scripts/lint-shell.sh",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -18,6 +18,7 @@
     "test:coverage": "pnpm -r test:coverage",
     "build": "pnpm -r build",
     "audit:deps": "pnpm audit --audit-level high",
+    "audit:go": "pnpm --filter api-go run vulncheck",
     "e2e": "pnpm --filter @club-registration/e2e e2e"
   },
   "devDependencies": {

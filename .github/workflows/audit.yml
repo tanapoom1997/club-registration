@@ -1,6 +1,7 @@
 name: Audit
 
-# Known vulnerabilities in the locked dependencies (`pnpm audit:deps`, high and critical fail).
+# Known vulnerabilities in the locked dependencies (`pnpm audit:deps`, high and critical fail) and
+# in the Go api's modules and standard library (`pnpm audit:go`, govulncheck).
 # Its own workflow rather than a job in ci.yml: it also runs on a schedule, because an advisory
 # published after a merge changes nothing in the repo and no push would ever catch it, and the
 # schedule should not rebuild the images every day.
@@ -42,3 +43,14 @@ jobs:
       # Reads pnpm-lock.yaml only, so no install. Moderate and low advisories are printed but do
       # not fail the run; ignored advisories are listed with their reasons in pnpm-workspace.yaml.
       - run: pnpm audit:deps
+
+      # Same pin as ci.yml; the Go version is go.mod's toolchain line, whose standard library
+      # govulncheck checks too.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: apps/api-go/go.mod
+          cache-dependency-path: apps/api-go/go.sum
+
+      # govulncheck (pinned in apps/api-go/package.json) fails on any known vulnerability the Go
+      # api's code can reach, whatever its severity: it reports only reachable ones.
+      - run: pnpm audit:go
