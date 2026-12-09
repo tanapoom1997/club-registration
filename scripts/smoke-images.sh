@@ -35,12 +35,13 @@ pg_container="${run_id}-postgres"
 api_container="${run_id}-api"
 web_container="${run_id}-web"
 api_go_container="${run_id}-api-go"
+api_go_files_container="${run_id}-api-go-files"
 work_dir="$(mktemp -d)"
 
 cleanup() {
   # -v: postgres keeps its data in an anonymous volume, which would otherwise outlive the run.
-  docker rm -f -v "$api_go_container" "$web_container" "$api_container" "$pg_container" \
-    >/dev/null 2>&1 || true
+  docker rm -f -v "$api_go_files_container" "$api_go_container" "$web_container" "$api_container" \
+    "$pg_container" >/dev/null 2>&1 || true
   docker network rm "$network" >/dev/null 2>&1 || true
   rm -rf "$work_dir"
 }
@@ -252,6 +253,36 @@ check 'api-go /api/health reports database up' body_contains go_health '"databas
 check 'api-go sends the helmet headers' header_matches go_health x-frame-options SAMEORIGIN
 check "api-go runs as the distroless nonroot user (uid ${DISTROLESS_NONROOT_UID})" \
   test "$(pid1_uid_from_outside "$api_go_container")" = "$DISTROLESS_NONROOT_UID"
+
+# Output holds the initial password: kept in a variable, never echoed.
+go_admin_output="$(DATABASE_URL="$APP_DATABASE_URL" docker run --rm --network "$network" \
+  -e DATABASE_URL "$API_GO_IMAGE" create-admin smoke-go-admin)" || true
+go_admin_password="$(sed -n 's/^Initial password (shown once, not stored): //p' <<<"$go_admin_output")"
+check 'api-go create-admin printed a password' test -n "$go_admin_password"
+go_login() {
+  printf '{"loginId":"%s","password":"%s"}' "$2" "$3" |
+    curl -sS -o "$work_dir/$1.body" -D "$work_dir/$1.headers" -w '%{http_code}' -X POST \
+      -H 'Content-Type: application/json' --data-binary @- \
+      "http://127.0.0.1:${api_go_port}/api/auth/login" >"$work_dir/$1.status"
+}
+go_login go_login_go smoke-go-admin "$go_admin_password"
+check 'the admin api-go created logs in on api-go' status_is go_login_go 200
+check 'api-go sets the session cookie as the Node api does' header_matches go_login_go set-cookie \
+  'session=[A-Za-z0-9_.-]+; Max-Age=7200; Path=/api; HttpOnly; Secure; SameSite=Strict'
+go_login go_login_node smoke-admin "$admin_password"
+check 'the admin the Node image created logs in on api-go (one argon2id format)' \
+  status_is go_login_node 200
+
+# The image builds cmd/club-api alone; the development commands are in cmd/club-dev.
+dev_rc=0
+dev_output="$(docker run --rm "$API_GO_IMAGE" seed-dev 2>&1)" || dev_rc=$?
+check 'api-go image cannot run seed-dev' test "$dev_rc" -ne 0
+check 'api-go refuses seed-dev as an unknown command' \
+  grep -q 'unknown command "seed-dev"' <<<"$dev_output"
+docker create --name "$api_go_files_container" "$API_GO_IMAGE" >/dev/null
+docker export "$api_go_files_container" | tar -t >"$work_dir/go_files"
+check 'api-go image has one binary, club-api (no club-dev)' \
+  test "$(grep -E '^usr/local/bin/.' "$work_dir/go_files")" = 'usr/local/bin/club-api'
 
 log 'Stopping api-go (graceful shutdown)'
 started_at="$(date +%s)"

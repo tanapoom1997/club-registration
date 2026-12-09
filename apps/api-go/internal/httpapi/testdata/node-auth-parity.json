@@ -1,0 +1,1115 @@
+{
+  "_comment": "Answers of the Node api (Fastify 5.12, @fastify/jwt 10.2, @fastify/cookie 11.1, @fastify/rate-limit 11.2, Zod 4.6, Node 24) to the cases of auth_parity_test.go, captured on 2026-12-09 from a throwaway Postgres with fictional users. Helmet headers, Date and keep-alive are left out; JWTs are <token>.",
+  "token": {
+    "header": "{\"alg\":\"HS256\",\"typ\":\"JWT\"}",
+    "payload": "{\"sub\":\"1\",\"role\":\"student\",\"sv\":0,\"iat\":1796804518,\"exp\":1796811718}"
+  },
+  "cases": [
+    {
+      "name": "login ok",
+      "status": 200,
+      "body": "{\"user\":{\"id\":1,\"loginId\":\"fictional-student\",\"fullName\":\"Fictional fictional-student\",\"role\":\"student\",\"mustChangePassword\":false}}",
+      "headers": [
+        "content-length: 132",
+        "content-type: application/json; charset=utf-8",
+        "set-cookie: session=<token>; Max-Age=7200; Path=/api; HttpOnly; Secure; SameSite=Strict"
+      ],
+      "closes": false
+    },
+    {
+      "name": "login trims and lower-cases the id",
+      "status": 200,
+      "body": "{\"user\":{\"id\":1,\"loginId\":\"fictional-student\",\"fullName\":\"Fictional fictional-student\",\"role\":\"student\",\"mustChangePassword\":false}}",
+      "headers": [
+        "content-length: 132",
+        "content-type: application/json; charset=utf-8",
+        "set-cookie: session=<token>; Max-Age=7200; Path=/api; HttpOnly; Secure; SameSite=Strict"
+      ],
+      "closes": false
+    },
+    {
+      "name": "login with an extra field",
+      "status": 200,
+      "body": "{\"user\":{\"id\":1,\"loginId\":\"fictional-student\",\"fullName\":\"Fictional fictional-student\",\"role\":\"student\",\"mustChangePassword\":false}}",
+      "headers": [
+        "content-length: 132",
+        "content-type: application/json; charset=utf-8",
+        "set-cookie: session=<token>; Max-Age=7200; Path=/api; HttpOnly; Secure; SameSite=Strict"
+      ],
+      "closes": false
+    },
+    {
+      "name": "login wrong password",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "login unknown id",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "login unissued account",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "login no body",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "login empty object",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "login wrong-case keys",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "login id with spaces inside",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "login empty password",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "login password 128",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "login password 129",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "login password 64 emoji",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "login password 65 emoji",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "login id 64",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "login id 65",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "login id number",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "login password null",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "login array",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "login null",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "login text/plain",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "login dotted capital I",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "login kelvin sign",
+      "status": 200,
+      "body": "{\"user\":{\"id\":10,\"loginId\":\"fictional-k\",\"fullName\":\"Fictional fictional-k\",\"role\":\"student\",\"mustChangePassword\":false}}",
+      "headers": [
+        "content-length: 121",
+        "content-type: application/json; charset=utf-8",
+        "set-cookie: session=<token>; Max-Age=7200; Path=/api; HttpOnly; Secure; SameSite=Strict"
+      ],
+      "closes": false
+    },
+    {
+      "name": "login BOM before id",
+      "status": 200,
+      "body": "{\"user\":{\"id\":1,\"loginId\":\"fictional-student\",\"fullName\":\"Fictional fictional-student\",\"role\":\"student\",\"mustChangePassword\":false}}",
+      "headers": [
+        "content-length: 132",
+        "content-type: application/json; charset=utf-8",
+        "set-cookie: session=<token>; Max-Age=7200; Path=/api; HttpOnly; Secure; SameSite=Strict"
+      ],
+      "closes": false
+    },
+    {
+      "name": "login NEL before id",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "login NBSP around id",
+      "status": 200,
+      "body": "{\"user\":{\"id\":1,\"loginId\":\"fictional-student\",\"fullName\":\"Fictional fictional-student\",\"role\":\"student\",\"mustChangePassword\":false}}",
+      "headers": [
+        "content-length: 132",
+        "content-type: application/json; charset=utf-8",
+        "set-cookie: session=<token>; Max-Age=7200; Path=/api; HttpOnly; Secure; SameSite=Strict"
+      ],
+      "closes": false
+    },
+    {
+      "name": "login must-change user",
+      "status": 200,
+      "body": "{\"user\":{\"id\":3,\"loginId\":\"fictional-newbie\",\"fullName\":\"Fictional fictional-newbie\",\"role\":\"student\",\"mustChangePassword\":true}}",
+      "headers": [
+        "content-length: 129",
+        "content-type: application/json; charset=utf-8",
+        "set-cookie: session=<token>; Max-Age=7200; Path=/api; HttpOnly; Secure; SameSite=Strict"
+      ],
+      "closes": false
+    },
+    {
+      "name": "login admin",
+      "status": 200,
+      "body": "{\"user\":{\"id\":2,\"loginId\":\"fictional-admin\",\"fullName\":\"Fictional fictional-admin\",\"role\":\"admin\",\"mustChangePassword\":false}}",
+      "headers": [
+        "content-length: 126",
+        "content-type: application/json; charset=utf-8",
+        "set-cookie: session=<token>; Max-Age=7200; Path=/api; HttpOnly; Secure; SameSite=Strict"
+      ],
+      "closes": false
+    },
+    {
+      "name": "login must-change admin",
+      "status": 200,
+      "body": "{\"user\":{\"id\":4,\"loginId\":\"fictional-admin-new\",\"fullName\":\"Fictional fictional-admin-new\",\"role\":\"admin\",\"mustChangePassword\":true}}",
+      "headers": [
+        "content-length: 133",
+        "content-type: application/json; charset=utf-8",
+        "set-cookie: session=<token>; Max-Age=7200; Path=/api; HttpOnly; Secure; SameSite=Strict"
+      ],
+      "closes": false
+    },
+    {
+      "name": "HEAD login",
+      "status": 404,
+      "body": "",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited wrong 1",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited wrong 2",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited wrong 3",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited wrong 4",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited wrong 5",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited wrong 6",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited wrong 7",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited wrong 8",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited wrong 9",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited wrong 10",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited 11th with the right password",
+      "status": 429,
+      "body": "{\"code\":\"rate_limited\",\"message\":\"Too many requests, try again later\"}",
+      "headers": [
+        "content-length: 70",
+        "content-type: application/json; charset=utf-8",
+        "retry-after: 900"
+      ],
+      "closes": false
+    },
+    {
+      "name": "limited 12th upper-case id",
+      "status": 429,
+      "body": "{\"code\":\"rate_limited\",\"message\":\"Too many requests, try again later\"}",
+      "headers": [
+        "content-length: 70",
+        "content-type: application/json; charset=utf-8",
+        "retry-after: 900"
+      ],
+      "closes": false
+    },
+    {
+      "name": "classmate after the limit",
+      "status": 200,
+      "body": "{\"user\":{\"id\":6,\"loginId\":\"fictional-classmate\",\"fullName\":\"Fictional fictional-classmate\",\"role\":\"student\",\"mustChangePassword\":false}}",
+      "headers": [
+        "content-length: 136",
+        "content-type: application/json; charset=utf-8",
+        "set-cookie: session=<token>; Max-Age=7200; Path=/api; HttpOnly; Secure; SameSite=Strict"
+      ],
+      "closes": false
+    },
+    {
+      "name": "vlimit invalid 1",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "vlimit invalid 2",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "vlimit invalid 3",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "vlimit invalid 4",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "vlimit invalid 5",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "vlimit invalid 6",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "vlimit invalid 7",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "vlimit invalid 8",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "vlimit invalid 9",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "vlimit invalid 10",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "vlimit invalid 11",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "vlimit invalid 12",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "vlimit valid after invalid bodies",
+      "status": 200,
+      "body": "{\"user\":{\"id\":7,\"loginId\":\"fictional-vlimit\",\"fullName\":\"Fictional fictional-vlimit\",\"role\":\"student\",\"mustChangePassword\":false}}",
+      "headers": [
+        "content-length: 130",
+        "content-type: application/json; charset=utf-8",
+        "set-cookie: session=<token>; Max-Age=7200; Path=/api; HttpOnly; Secure; SameSite=Strict"
+      ],
+      "closes": false
+    },
+    {
+      "name": "me without cookie",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me student",
+      "status": 200,
+      "body": "{\"user\":{\"id\":1,\"loginId\":\"fictional-student\",\"fullName\":\"Fictional fictional-student\",\"role\":\"student\",\"mustChangePassword\":false}}",
+      "headers": ["content-length: 132", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "HEAD me student",
+      "status": 200,
+      "body": "",
+      "headers": ["content-length: 132", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me must-change user",
+      "status": 200,
+      "body": "{\"user\":{\"id\":3,\"loginId\":\"fictional-newbie\",\"fullName\":\"Fictional fictional-newbie\",\"role\":\"student\",\"mustChangePassword\":true}}",
+      "headers": ["content-length: 129", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me with other cookies first",
+      "status": 200,
+      "body": "{\"user\":{\"id\":1,\"loginId\":\"fictional-student\",\"fullName\":\"Fictional fictional-student\",\"role\":\"student\",\"mustChangePassword\":false}}",
+      "headers": ["content-length: 132", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me first session cookie wins (bad first)",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me first session cookie wins (good first)",
+      "status": 200,
+      "body": "{\"user\":{\"id\":1,\"loginId\":\"fictional-student\",\"fullName\":\"Fictional fictional-student\",\"role\":\"student\",\"mustChangePassword\":false}}",
+      "headers": ["content-length: 132", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me quoted cookie",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me percent-encoded cookie",
+      "status": 200,
+      "body": "{\"user\":{\"id\":1,\"loginId\":\"fictional-student\",\"fullName\":\"Fictional fictional-student\",\"role\":\"student\",\"mustChangePassword\":false}}",
+      "headers": ["content-length: 132", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me cookie with spaces around",
+      "status": 200,
+      "body": "{\"user\":{\"id\":1,\"loginId\":\"fictional-student\",\"fullName\":\"Fictional fictional-student\",\"role\":\"student\",\"mustChangePassword\":false}}",
+      "headers": ["content-length: 132", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me empty cookie",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me garbage cookie",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me other secret",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me alg none",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me HS512",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me expired",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me not yet valid",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me no exp",
+      "status": 200,
+      "body": "{\"user\":{\"id\":1,\"loginId\":\"fictional-student\",\"fullName\":\"Fictional fictional-student\",\"role\":\"student\",\"mustChangePassword\":false}}",
+      "headers": ["content-length: 132", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me no typ",
+      "status": 200,
+      "body": "{\"user\":{\"id\":1,\"loginId\":\"fictional-student\",\"fullName\":\"Fictional fictional-student\",\"role\":\"student\",\"mustChangePassword\":false}}",
+      "headers": ["content-length: 132", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me exp as string",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me crit header",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me role from token differs",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me sv differs",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me sv as float",
+      "status": 200,
+      "body": "{\"user\":{\"id\":1,\"loginId\":\"fictional-student\",\"fullName\":\"Fictional fictional-student\",\"role\":\"student\",\"mustChangePassword\":false}}",
+      "headers": ["content-length: 132", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me sv as string",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me sv negative",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me sub zero",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me sub as number",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me unknown user",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me sub out of int range",
+      "status": 500,
+      "body": "{\"code\":\"internal_error\",\"message\":\"Internal server error\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me unknown role",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me tampered payload",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me padded segment",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "admin route no cookie",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "admin route student",
+      "status": 403,
+      "body": "{\"code\":\"forbidden\",\"message\":\"Not allowed\"}",
+      "headers": ["content-length: 44", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "admin route must-change student",
+      "status": 403,
+      "body": "{\"code\":\"password_change_required\",\"message\":\"Password must be changed first\"}",
+      "headers": ["content-length: 78", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "admin route must-change admin",
+      "status": 403,
+      "body": "{\"code\":\"password_change_required\",\"message\":\"Password must be changed first\"}",
+      "headers": ["content-length: 78", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "admin route admin",
+      "status": 200,
+      "body": "{\"rounds\":[]}",
+      "headers": ["content-length: 13", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "change no cookie invalid body",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "change no cookie valid body",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "change garbage cookie valid body",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "change wrong current",
+      "status": 400,
+      "body": "{\"code\":\"invalid_current_password\",\"message\":\"Current password is incorrect\"}",
+      "headers": ["content-length: 77", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "change short new",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "change same as current",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "change current 129",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "change new 129",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "change wrong-case keys",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "change ok with an extra field",
+      "status": 200,
+      "body": "{\"user\":{\"id\":3,\"loginId\":\"fictional-newbie\",\"fullName\":\"Fictional fictional-newbie\",\"role\":\"student\",\"mustChangePassword\":false}}",
+      "headers": [
+        "content-length: 130",
+        "content-type: application/json; charset=utf-8",
+        "set-cookie: session=<token>; Max-Age=7200; Path=/api; HttpOnly; Secure; SameSite=Strict"
+      ],
+      "closes": false
+    },
+    {
+      "name": "me old cookie after change",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "me new cookie after change",
+      "status": 200,
+      "body": "{\"user\":{\"id\":3,\"loginId\":\"fictional-newbie\",\"fullName\":\"Fictional fictional-newbie\",\"role\":\"student\",\"mustChangePassword\":false}}",
+      "headers": ["content-length: 130", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "login old password after change",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "login new password after change",
+      "status": 200,
+      "body": "{\"user\":{\"id\":3,\"loginId\":\"fictional-newbie\",\"fullName\":\"Fictional fictional-newbie\",\"role\":\"student\",\"mustChangePassword\":false}}",
+      "headers": [
+        "content-length: 130",
+        "content-type: application/json; charset=utf-8",
+        "set-cookie: session=<token>; Max-Age=7200; Path=/api; HttpOnly; Secure; SameSite=Strict"
+      ],
+      "closes": false
+    },
+    {
+      "name": "login cpl",
+      "status": 200,
+      "body": "{\"user\":{\"id\":8,\"loginId\":\"fictional-cpl\",\"fullName\":\"Fictional fictional-cpl\",\"role\":\"student\",\"mustChangePassword\":false}}",
+      "headers": [
+        "content-length: 124",
+        "content-type: application/json; charset=utf-8",
+        "set-cookie: session=<token>; Max-Age=7200; Path=/api; HttpOnly; Secure; SameSite=Strict"
+      ],
+      "closes": false
+    },
+    {
+      "name": "cpl wrong current 1",
+      "status": 400,
+      "body": "{\"code\":\"invalid_current_password\",\"message\":\"Current password is incorrect\"}",
+      "headers": ["content-length: 77", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "cpl wrong current 2",
+      "status": 400,
+      "body": "{\"code\":\"invalid_current_password\",\"message\":\"Current password is incorrect\"}",
+      "headers": ["content-length: 77", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "cpl wrong current 3",
+      "status": 400,
+      "body": "{\"code\":\"invalid_current_password\",\"message\":\"Current password is incorrect\"}",
+      "headers": ["content-length: 77", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "cpl wrong current 4",
+      "status": 400,
+      "body": "{\"code\":\"invalid_current_password\",\"message\":\"Current password is incorrect\"}",
+      "headers": ["content-length: 77", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "cpl wrong current 5",
+      "status": 400,
+      "body": "{\"code\":\"invalid_current_password\",\"message\":\"Current password is incorrect\"}",
+      "headers": ["content-length: 77", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "cpl wrong current 6",
+      "status": 400,
+      "body": "{\"code\":\"invalid_current_password\",\"message\":\"Current password is incorrect\"}",
+      "headers": ["content-length: 77", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "cpl wrong current 7",
+      "status": 400,
+      "body": "{\"code\":\"invalid_current_password\",\"message\":\"Current password is incorrect\"}",
+      "headers": ["content-length: 77", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "cpl wrong current 8",
+      "status": 400,
+      "body": "{\"code\":\"invalid_current_password\",\"message\":\"Current password is incorrect\"}",
+      "headers": ["content-length: 77", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "cpl wrong current 9",
+      "status": 400,
+      "body": "{\"code\":\"invalid_current_password\",\"message\":\"Current password is incorrect\"}",
+      "headers": ["content-length: 77", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "cpl wrong current 10",
+      "status": 400,
+      "body": "{\"code\":\"invalid_current_password\",\"message\":\"Current password is incorrect\"}",
+      "headers": ["content-length: 77", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "cpl 11th right current",
+      "status": 429,
+      "body": "{\"code\":\"rate_limited\",\"message\":\"Too many requests, try again later\"}",
+      "headers": [
+        "content-length: 70",
+        "content-type: application/json; charset=utf-8",
+        "retry-after: 900"
+      ],
+      "closes": false
+    },
+    {
+      "name": "cpl invalid body after the limit",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "login logout user",
+      "status": 200,
+      "body": "{\"user\":{\"id\":9,\"loginId\":\"fictional-logout\",\"fullName\":\"Fictional fictional-logout\",\"role\":\"student\",\"mustChangePassword\":false}}",
+      "headers": [
+        "content-length: 130",
+        "content-type: application/json; charset=utf-8",
+        "set-cookie: session=<token>; Max-Age=7200; Path=/api; HttpOnly; Secure; SameSite=Strict"
+      ],
+      "closes": false
+    },
+    {
+      "name": "logout",
+      "status": 204,
+      "body": "",
+      "headers": [
+        "set-cookie: session=; Max-Age=0; Path=/api; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Strict"
+      ],
+      "closes": false
+    },
+    {
+      "name": "me after logout",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "logout again with the revoked cookie",
+      "status": 204,
+      "body": "",
+      "headers": [
+        "set-cookie: session=; Max-Age=0; Path=/api; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Strict"
+      ],
+      "closes": false
+    },
+    {
+      "name": "logout without cookie",
+      "status": 204,
+      "body": "",
+      "headers": [
+        "set-cookie: session=; Max-Age=0; Path=/api; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Strict"
+      ],
+      "closes": false
+    },
+    {
+      "name": "logout JSON body",
+      "status": 204,
+      "body": "",
+      "headers": [
+        "set-cookie: session=; Max-Age=0; Path=/api; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Strict"
+      ],
+      "closes": false
+    },
+    {
+      "name": "logout empty JSON body",
+      "status": 400,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": true
+    },
+    {
+      "name": "GET logout",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Route not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    }
+  ],
+  "trustProxyCases": [
+    {
+      "name": "proxy wrong 1",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "proxy wrong 2",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "proxy wrong 3",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "proxy wrong 4",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "proxy wrong 5",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "proxy wrong 6",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "proxy wrong 7",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "proxy wrong 8",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "proxy wrong 9",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "proxy wrong 10",
+      "status": 401,
+      "body": "{\"code\":\"invalid_credentials\",\"message\":\"Invalid login ID or password\"}",
+      "headers": ["content-length: 71", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "proxy other client",
+      "status": 200,
+      "body": "{\"user\":{\"id\":11,\"loginId\":\"fictional-proxy\",\"fullName\":\"Fictional fictional-proxy\",\"role\":\"student\",\"mustChangePassword\":false}}",
+      "headers": [
+        "content-length: 129",
+        "content-type: application/json; charset=utf-8",
+        "set-cookie: session=<token>; Max-Age=7200; Path=/api; HttpOnly; Secure; SameSite=Strict"
+      ],
+      "closes": false
+    },
+    {
+      "name": "proxy same client leftmost",
+      "status": 429,
+      "body": "{\"code\":\"rate_limited\",\"message\":\"Too many requests, try again later\"}",
+      "headers": [
+        "content-length: 70",
+        "content-type: application/json; charset=utf-8",
+        "retry-after: 900"
+      ],
+      "closes": false
+    },
+    {
+      "name": "proxy same client padded",
+      "status": 429,
+      "body": "{\"code\":\"rate_limited\",\"message\":\"Too many requests, try again later\"}",
+      "headers": [
+        "content-length: 70",
+        "content-type: application/json; charset=utf-8",
+        "retry-after: 900"
+      ],
+      "closes": false
+    },
+    {
+      "name": "proxy no header (socket)",
+      "status": 200,
+      "body": "{\"user\":{\"id\":11,\"loginId\":\"fictional-proxy\",\"fullName\":\"Fictional fictional-proxy\",\"role\":\"student\",\"mustChangePassword\":false}}",
+      "headers": [
+        "content-length: 129",
+        "content-type: application/json; charset=utf-8",
+        "set-cookie: session=<token>; Max-Age=7200; Path=/api; HttpOnly; Secure; SameSite=Strict"
+      ],
+      "closes": false
+    }
+  ]
+}

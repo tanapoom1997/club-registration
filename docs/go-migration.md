@@ -1,6 +1,6 @@
 # แผนย้าย api เป็น Go
 
-**สถานะ:** G0 ผ่านแล้ว (2026-12-04) G1 ทำแล้ว (2026-12-05 ดู [ผล G1](#ผล-g1)) ต่อไป G2 (ตัดสินใจย้ายเมื่อ 2026-12-04) เอกสารนี้เป็นแผน ไม่ใช่สเปกของระบบ จนกว่าจะถึง PR สุดท้าย (G9) README และ CLAUDE.md ยังอธิบายระบบ Node ที่ใช้อยู่จริง
+**สถานะ:** G0 ผ่านแล้ว (2026-12-04) G1 ทำแล้ว (2026-12-05 ดู [ผล G1](#ผล-g1)) G2 ทำแล้ว (2026-12-09 ดู [ผล G2](#ผล-g2)) ต่อไป G3 (ตัดสินใจย้ายเมื่อ 2026-12-04) เอกสารนี้เป็นแผน ไม่ใช่สเปกของระบบ จนกว่าจะถึง PR สุดท้าย (G9) README และ CLAUDE.md ยังอธิบายระบบ Node ที่ใช้อยู่จริง
 
 ## เหตุผลและขอบเขต
 
@@ -172,6 +172,32 @@
 - **ทำ:** argon2id พารามิเตอร์เดิม (19 MiB, 2 passes, 1 lane) และ PHC string รูปแบบเดิม, จำกัดการ hash พร้อมกันด้วย semaphore แทน `concurrency-limit.ts`, JWT HS256 ใน cookie พร้อม `session_version`, `guard()` ที่ตรวจ role จาก JWT เท่านั้น (กฎข้อ 5), rate limit ของ login ตามที่ตั้งไว้ราย route, `assertSameOrigin`, subcommand `create-admin` และ `seed-dev` (ไม่ยอมรันเมื่อ `APP_ENV=production`)
 - **เทสต์ที่ย้าย:** `auth`, `password`, `concurrency-limit`, `same-origin`, `create-admin`, `demo-accounts`
 - **เสร็จเมื่อ:** login, `/auth/me`, เปลี่ยนรหัส และ logout ตอบเหมือน Node รวม header ของ cookie
+
+#### ผล G2
+
+**ทำแล้ว (2026-12-09)** dependency ที่เพิ่มตาม D6 มีแค่ `github.com/golang-jwt/jwt/v5` (v5.4.0) และ `golang.org/x/crypto/argon2` (x/crypto มีอยู่แล้วทางอ้อม เมื่อเป็น dependency ตรงจึงอัปเดตเป็น v0.60.0) rate limit เขียนเอง ไม่ใช้ `x/time/rate`
+
+- **package:** `internal/auth` (argon2id, login/เปลี่ยนรหัส/logout, token และ cookie ของ session, `CreateAdmin`, schema ของ login ID), `internal/concurrency` (แทน `concurrency-limit.ts`), `internal/ratelimit` (แทน LocalStore ของ `@fastify/rate-limit`), `internal/jsstring` (`trim`/`toLowerCase` แบบ JavaScript ที่ Zod ใช้), `internal/demo` (บัญชี demo) และใน `internal/httpapi` มี route ของ auth, `guard`, `clientIP` (แทน `request.ip`) กับ `assertSameOrigin`
+- **argon2 ทั้ง process จำกัด 4 งานพร้อมกัน:** Node รัน `crypto.argon2` บน thread pool ของ libuv ซึ่งมี 4 thread จึงไม่เคย hash เกิน 4 งานพร้อมกัน ส่วน Go รันบน goroutine ของแต่ละ request ถ้าไม่จำกัด login 450 คนพร้อมกันจะใช้ 450 × 19 MiB เกิน `mem_limit` 512 MiB ของ compose `auth.Hasher` จึงถือ semaphore 4 ช่อง (`DefaultHashSlots`) ที่ `serve` สร้างครั้งเดียว ทั้ง hash, verify และ `SpendVerifyWork` ต่อคิวตามลำดับที่มา (channel ของ Go ปลุก goroutine ที่รอตามลำดับ) `concurrency.Limit` ตัวเดียวกันใช้กับ `HASH_CONCURRENCY = 2` ของการออกรหัสใน G7 ซ้อนอยู่ข้างนอก
+- **verify ใช้พารามิเตอร์ที่ hash ระบุ** เหมือน Node (`m`, `t`, `p` และความยาว tag) อ่านตัวเลขแบบ `Number()` (`v=019` คือ 19) และ base64 แบบ `Buffer.from` (ทิ้งตัวอักษรสุดท้ายที่ไม่ครบไบต์) hash ที่ไม่ใช่ PHC, version อื่น หรือ tag สั้นกว่า 16 ไบต์ ปฏิเสธหลังทำงานเท่า verify หนึ่งครั้งเหมือน Node ส่วนพารามิเตอร์ที่ argon2 ไม่รับ (salt สั้นกว่า 8 ไบต์, `t`/`p` เป็น 0, memory น้อยกว่า 8 KiB ต่อ lane) เป็น error (500) เหมือนที่ `crypto.argon2` throw
+- **token:** sign ด้วย claims ลำดับเดียวกับ fast-jwt (`sub`, `role`, `sv`, `iat`, `exp`) token ที่ Go กับ Node ออกในวินาทีเดียวกันให้ผู้ใช้คนเดียวกันจึงเหมือนกันทุกไบต์ ตอน verify บังคับ HS256 แล้วตรวจ claims เองแบบ fast-jwt (`exp`/`nbf` ตรวจเฉพาะเมื่อมีและต้องเป็นตัวเลข เทียบเป็นมิลลิวินาที, header ที่มี `crit` ถูกปฏิเสธ) และ schema ของ payload แบบ Zod (`sv` ต้องเป็น safe integer ที่ไม่ติดลบ `0.0` ผ่าน)
+- **cookie:** เขียน `Set-Cookie` เองตามลำดับ attribute ของ cookie@2 (`Max-Age` ก่อน `Path` ไม่มี `Expires` ตอนออก และ `Expires` ปี 1970 ตอนลบ) และอ่าน header `Cookie` แบบ `parseCookie` ของ cookie@2 (ตัวแรกชนะ ไม่ตัดเครื่องหมายคำพูด decode `%` เมื่อ decode ได้) แทน `r.Cookie` ของ `net/http` ซึ่งตัดเครื่องหมายคำพูดทิ้ง
+- **rate limit:** fixed window ต่อ key นับเป็นมิลลิวินาทีแบบ `Date.now()` นับต่อแม้เกินแล้ว แต่ละ limiter จำ key ได้ 5000 ตัวแบบ LRU (ค่าเริ่มต้นของ plugin key ที่ถูกดันออกเริ่มนับใหม่ และเป็นเพดานหน่วยความจำ) ล็อกด้วย mutex ส่ง `Retry-After` อย่างเดียวตอน 429 (route ของ Node เรียก limiter เอง จึงไม่มี `X-RateLimit-*`) login ตรวจ limiter ต่อ IP (key ผ่าน `normalizeIP`: IPv6 เป็น /64) ก่อนต่อ IP + login ID (IP ดิบ + login ID ที่ normalize แล้ว) ทั้งคู่หลัง validate body ที่ผิด schema จึงไม่กินโควตา เปลี่ยนรหัสนับต่อ user id หลัง guard `TRUST_PROXY` ได้ค่า X-Forwarded-For ซ้ายสุดแบบ `@fastify/forwarded` เหมือนเดิม (README รายการที่ยังเปิดอยู่ข้อ 16 ยังไม่แก้)
+- **guard:** route เรียก `a.guard(r, guardOptions{...})` เองตรงจุดที่ Node วาง hook ไม่ใช่ middleware เพราะลำดับต่างกันต่อ route (G3 เป็นต้นไปเรียกก่อน `decode` แทน `preValidation` ส่วน `/auth/change-password` เรียกหลัง `decode` แบบ `preHandler`) ลำดับคำตอบ `unauthorized` → `password_change_required` → `forbidden` และ DB ล่มเป็น 500 ไม่ใช่ 401 `student_profile_missing` ไม่ได้อยู่ใน guard ของ Node (มาจาก service ของนักเรียน) จึงไปทำใน G3
+- **`create-admin`** เป็น subcommand ของ `club-api` (ต่อด้วย `club_app` อ่านแค่ `DATABASE_URL`) ผิด argument ได้ usage และ exit 2 ชนกับ role อื่น exit 1 เหมือน Node **`seed-dev`** อยู่ใน `cmd/club-dev` ซึ่ง `Dockerfile` ไม่ build (ไม่ใช้ build tag เพราะจะหลุดจาก `go vet`/lint/test/coverage) `scripts/smoke-images.sh` ตรวจว่า image `api-go` ตอบ `unknown command "seed-dev"` และมี binary เดียวคือ `club-api` และตรวจเพิ่มว่า admin ที่ `club-api create-admin` สร้างใน image login ได้ cookie หน้าตาเดียวกับ Node และ admin ที่ image ของ Node สร้าง login บน Go ได้
+- **วิธีเทียบ:** ยิง request 130 แบบไปที่ api ของ Node จริง (`NODE_ENV=production`, ต่อด้วย `club_app`, Postgres ชั่วคราว ผู้ใช้สมมติ) และอีก 14 แบบด้วย `TRUST_PROXY=true` จดผลไว้ใน `internal/httpapi/testdata/node-auth-parity.json` แล้ว `TestAuthRoutesAnswerAsNode` ยิงลำดับเดียวกันไปที่ Go บนฐานที่มีผู้ใช้ชุดเดียวกัน (นาฬิกาหยุดนิ่ง) ต้องได้ status, body, header ที่ route ตั้ง และการปิด connection ตรงกันทุกตัว (ยกเว้น 5 แบบที่ยิง route ของ admin ซึ่งมาใน G5) ค่า `request.ip`, `normalizeIP` และ `new URL(origin).host` ของ Node จดเป็น vectors ใน `testdata/` ส่วน `TestSessionsAndHashesWorkAcrossTheNodeAndGoApis` รัน server ของ Node จริงคู่กับ Go บนฐานและ `JWT_SECRET` เดียวกัน: cookie ที่ฝั่งหนึ่งออกใช้กับอีกฝั่งได้ hash ที่ฝั่งหนึ่งสร้างอีกฝั่ง verify ได้ และ logout/เปลี่ยนรหัสฝั่งหนึ่งทำให้ session บนอีกฝั่งหลุด (ข้ามเมื่อไม่มี Node 24 ยกเว้นใน CI เหมือนเทสต์ interop ของ migrate) ทำให้ทางเลือก D3 ยังเปิดอยู่
+- **ความยาวรหัสผ่านนับเป็น code point:** Zod 4.6 นับ `min`/`max` ของ string เป็น code point ไม่ใช่ UTF-16 unit (emoji 65 ตัวผ่าน `max(128)` ใน capture) Go จึงนับ rune
+- coverage รวม 93.8% (พื้นยังเป็น 93%) เทสต์ที่ใช้ hash จริงใช้เวลาราว 160 ms ต่อ hash ภายใต้ `-race` เทสต์เทียบ Node จึงให้ผู้ใช้ใช้ hash พารามิเตอร์ต่ำสุด (verify ใช้พารามิเตอร์ที่ hash ระบุ ผลจึงเหมือนกัน) ส่วนเทสต์เรื่องเวลาและ interop ใช้พารามิเตอร์จริง
+
+ต่างจาก Node โดยตั้งใจหรือเลี่ยงไม่ได้ (ยังไม่แก้ฝั่ง Node):
+
+- Origin ที่ host ไม่ใช่ ASCII (`https://bücher.example`) Node แปลงเป็น punycode ก่อนเทียบ Go เทียบตามที่เป็น (Go ไม่มี IDNA ถ้าไม่เพิ่ม `golang.org/x/net`) Origin ที่ browser ส่งเป็น ASCII อยู่แล้ว ผลจึงต่างเฉพาะ request ที่ไม่ได้มาจาก browser ซึ่งไม่มี cookie ของผู้ใช้คนอื่นติดมา
+- hash ที่ระบุ `p` เกิน 255 (x/crypto รับได้ถึง 255) หรือ memory เกิน 256 MiB (ใหญ่กว่า container) Go ตอบ 500 แทนที่จะคำนวณ api ไม่เคยเขียน hash แบบนั้น
+- request ที่ client ปิดไปแล้วขณะรอคิว argon2 Go เลิกรอ (`ctx` จบ) Node hash ต่อจนเสร็จ
+- JSON ที่มี lone surrogate (`"\ud800"`) `encoding/json` แปลงเป็น U+FFFD ส่วน JavaScript เก็บไว้ hash ได้ไบต์เดียวกัน (Node encode lone surrogate เป็น U+FFFD ตอนแปลงเป็น UTF-8) แต่ `currentPassword !== newPassword` ของการเปลี่ยนรหัสต่างกันได้ถ้าส่ง lone surrogate คนละตัว
+- log `rejected session token` (ระดับ debug) มีข้อความ error ของ golang-jwt ไม่ใช่ของ fast-jwt ทั้งคู่ไม่มี token
+- `create-admin` ที่ได้ option (`-x`) Go ตอบ usage และ exit 2 Node throw จาก `parseArgs` (exit 1 พร้อม stack) และ usage บอกชื่อ `club-api create-admin` แทน `pnpm --filter api create-admin`
+- `seed-dev` หา root ของ repo จาก working directory ขึ้นไปจนเจอ `pnpm-workspace.yaml` (binary ของ Go ไม่มีไฟล์ source ให้อ้าง) ไฟล์และรูปแบบเหมือนเดิม ข้อความเมื่อรหัสหายบอกคำสั่งของ Go และ argument ผิดได้ usage (Node throw)
 
 ### G3: เครื่องยนต์ที่นั่ง (ลง/ยกเลิก/เปลี่ยน/waitlist)
 
