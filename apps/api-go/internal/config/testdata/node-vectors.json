@@ -1,0 +1,2477 @@
+{
+  "_comment": "Captured from the Node api (apps/api/src/config.ts loadConfig and loadMigrateConfig) on 2026-12-05 with fictional values; NODE_ENV renamed to APP_ENV (docs/go-migration.md D4). Every env also has DATABASE_URL and JWT_SECRET (32 x) unless the case sets them. \"unset\" lists base variables a case removes.",
+  "base": {
+    "DATABASE_URL": "postgres://fictional:fictional@127.0.0.1:5432/fictional",
+    "JWT_SECRET": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "config": [
+    {
+      "env": {
+        "DB_POOL_MAX": ""
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": " "
+      },
+      "error": "Invalid environment variables: DB_POOL_MAX"
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": " 35 "
+      },
+      "config": {
+        "DB_POOL_MAX": 35,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "35.0"
+      },
+      "config": {
+        "DB_POOL_MAX": 35,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "+35"
+      },
+      "config": {
+        "DB_POOL_MAX": 35,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "0x10"
+      },
+      "config": {
+        "DB_POOL_MAX": 16,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "0X1f"
+      },
+      "config": {
+        "DB_POOL_MAX": 31,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "1e1"
+      },
+      "config": {
+        "DB_POOL_MAX": 10,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "1E1"
+      },
+      "config": {
+        "DB_POOL_MAX": 10,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": ".5e1"
+      },
+      "config": {
+        "DB_POOL_MAX": 5,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "5."
+      },
+      "config": {
+        "DB_POOL_MAX": 5,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "Infinity"
+      },
+      "error": "Invalid environment variables: DB_POOL_MAX"
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "-Infinity"
+      },
+      "error": "Invalid environment variables: DB_POOL_MAX"
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "-0"
+      },
+      "error": "Invalid environment variables: DB_POOL_MAX"
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "0b11"
+      },
+      "config": {
+        "DB_POOL_MAX": 3,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "0o7"
+      },
+      "config": {
+        "DB_POOL_MAX": 7,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "\t20\n"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": " 20 "
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "﻿20"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "1_0"
+      },
+      "error": "Invalid environment variables: DB_POOL_MAX"
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "20abc"
+      },
+      "error": "Invalid environment variables: DB_POOL_MAX"
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "-1.5"
+      },
+      "error": "Invalid environment variables: DB_POOL_MAX"
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "2.5"
+      },
+      "error": "Invalid environment variables: DB_POOL_MAX"
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "NaN"
+      },
+      "error": "Invalid environment variables: DB_POOL_MAX"
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "1e400"
+      },
+      "error": "Invalid environment variables: DB_POOL_MAX"
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "0"
+      },
+      "error": "Invalid environment variables: DB_POOL_MAX"
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "1"
+      },
+      "config": {
+        "DB_POOL_MAX": 1,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "100"
+      },
+      "config": {
+        "DB_POOL_MAX": 100,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "101"
+      },
+      "error": "Invalid environment variables: DB_POOL_MAX"
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "-1"
+      },
+      "error": "Invalid environment variables: DB_POOL_MAX"
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "0.0"
+      },
+      "error": "Invalid environment variables: DB_POOL_MAX"
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "1."
+      },
+      "config": {
+        "DB_POOL_MAX": 1,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "+0x10"
+      },
+      "error": "Invalid environment variables: DB_POOL_MAX"
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "0x"
+      },
+      "error": "Invalid environment variables: DB_POOL_MAX"
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "00"
+      },
+      "error": "Invalid environment variables: DB_POOL_MAX"
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "007"
+      },
+      "config": {
+        "DB_POOL_MAX": 7,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "1e-0"
+      },
+      "config": {
+        "DB_POOL_MAX": 1,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "10e-1"
+      },
+      "config": {
+        "DB_POOL_MAX": 1,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "9007199254740993"
+      },
+      "error": "Invalid environment variables: DB_POOL_MAX, DB_POOL_MAX"
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "0.1e2"
+      },
+      "config": {
+        "DB_POOL_MAX": 10,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "e2"
+      },
+      "error": "Invalid environment variables: DB_POOL_MAX"
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "+"
+      },
+      "error": "Invalid environment variables: DB_POOL_MAX"
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "-"
+      },
+      "error": "Invalid environment variables: DB_POOL_MAX"
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "."
+      },
+      "error": "Invalid environment variables: DB_POOL_MAX"
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "1..2"
+      },
+      "error": "Invalid environment variables: DB_POOL_MAX"
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": " + 3"
+      },
+      "error": "Invalid environment variables: DB_POOL_MAX"
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": ""
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": " "
+      },
+      "error": "Invalid environment variables: DB_STATEMENT_TIMEOUT_MS"
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": " 35 "
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 35,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "35.0"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 35,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "+35"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 35,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "0x10"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 16,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "0X1f"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 31,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "1e1"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "1E1"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": ".5e1"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 5,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "5."
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 5,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "Infinity"
+      },
+      "error": "Invalid environment variables: DB_STATEMENT_TIMEOUT_MS"
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "-Infinity"
+      },
+      "error": "Invalid environment variables: DB_STATEMENT_TIMEOUT_MS"
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "-0"
+      },
+      "error": "Invalid environment variables: DB_STATEMENT_TIMEOUT_MS"
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "0b11"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 3,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "0o7"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 7,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "\t20\n"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 20,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": " 20 "
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 20,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "﻿20"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 20,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "1_0"
+      },
+      "error": "Invalid environment variables: DB_STATEMENT_TIMEOUT_MS"
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "20abc"
+      },
+      "error": "Invalid environment variables: DB_STATEMENT_TIMEOUT_MS"
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "-1.5"
+      },
+      "error": "Invalid environment variables: DB_STATEMENT_TIMEOUT_MS"
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "2.5"
+      },
+      "error": "Invalid environment variables: DB_STATEMENT_TIMEOUT_MS"
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "NaN"
+      },
+      "error": "Invalid environment variables: DB_STATEMENT_TIMEOUT_MS"
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "1e400"
+      },
+      "error": "Invalid environment variables: DB_STATEMENT_TIMEOUT_MS"
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "0"
+      },
+      "error": "Invalid environment variables: DB_STATEMENT_TIMEOUT_MS"
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "1"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 1,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "100"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 100,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "101"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 101,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "-1"
+      },
+      "error": "Invalid environment variables: DB_STATEMENT_TIMEOUT_MS"
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "0.0"
+      },
+      "error": "Invalid environment variables: DB_STATEMENT_TIMEOUT_MS"
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "1."
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 1,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "+0x10"
+      },
+      "error": "Invalid environment variables: DB_STATEMENT_TIMEOUT_MS"
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "0x"
+      },
+      "error": "Invalid environment variables: DB_STATEMENT_TIMEOUT_MS"
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "00"
+      },
+      "error": "Invalid environment variables: DB_STATEMENT_TIMEOUT_MS"
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "007"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 7,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "1e-0"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 1,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "10e-1"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 1,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "9007199254740993"
+      },
+      "error": "Invalid environment variables: DB_STATEMENT_TIMEOUT_MS, DB_STATEMENT_TIMEOUT_MS"
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "0.1e2"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "e2"
+      },
+      "error": "Invalid environment variables: DB_STATEMENT_TIMEOUT_MS"
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "+"
+      },
+      "error": "Invalid environment variables: DB_STATEMENT_TIMEOUT_MS"
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "-"
+      },
+      "error": "Invalid environment variables: DB_STATEMENT_TIMEOUT_MS"
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "."
+      },
+      "error": "Invalid environment variables: DB_STATEMENT_TIMEOUT_MS"
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": "1..2"
+      },
+      "error": "Invalid environment variables: DB_STATEMENT_TIMEOUT_MS"
+    },
+    {
+      "env": {
+        "DB_STATEMENT_TIMEOUT_MS": " + 3"
+      },
+      "error": "Invalid environment variables: DB_STATEMENT_TIMEOUT_MS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": ""
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": " "
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": " 35 "
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 35,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "35.0"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 35,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "+35"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 35,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "0x10"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 16,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "0X1f"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 31,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "1e1"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "1E1"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": ".5e1"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "5."
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "Infinity"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "-Infinity"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "-0"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "0b11"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "0o7"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "\t20\n"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 20,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": " 20 "
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 20,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "﻿20"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 20,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "1_0"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "20abc"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "-1.5"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "2.5"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "NaN"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "1e400"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "0"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "1"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "100"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 100,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "101"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 101,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "-1"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "0.0"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "1."
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "+0x10"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "0x"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "00"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "007"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "1e-0"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "10e-1"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "9007199254740993"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS, QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "0.1e2"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "e2"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "+"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "-"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "."
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "1..2"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": " + 3"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "PORT": ""
+      },
+      "error": "Invalid environment variables: PORT"
+    },
+    {
+      "env": {
+        "PORT": " "
+      },
+      "error": "Invalid environment variables: PORT"
+    },
+    {
+      "env": {
+        "PORT": " 35 "
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 35,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "PORT": "35.0"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 35,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "PORT": "+35"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 35,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "PORT": "0x10"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 16,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "PORT": "0X1f"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 31,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "PORT": "1e1"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 10,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "PORT": "1E1"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 10,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "PORT": ".5e1"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 5,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "PORT": "5."
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 5,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "PORT": "Infinity"
+      },
+      "error": "Invalid environment variables: PORT"
+    },
+    {
+      "env": {
+        "PORT": "-Infinity"
+      },
+      "error": "Invalid environment variables: PORT"
+    },
+    {
+      "env": {
+        "PORT": "-0"
+      },
+      "error": "Invalid environment variables: PORT"
+    },
+    {
+      "env": {
+        "PORT": "0b11"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "PORT": "0o7"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 7,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "PORT": "\t20\n"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 20,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "PORT": " 20 "
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 20,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "PORT": "﻿20"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 20,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "PORT": "1_0"
+      },
+      "error": "Invalid environment variables: PORT"
+    },
+    {
+      "env": {
+        "PORT": "20abc"
+      },
+      "error": "Invalid environment variables: PORT"
+    },
+    {
+      "env": {
+        "PORT": "-1.5"
+      },
+      "error": "Invalid environment variables: PORT"
+    },
+    {
+      "env": {
+        "PORT": "2.5"
+      },
+      "error": "Invalid environment variables: PORT"
+    },
+    {
+      "env": {
+        "PORT": "NaN"
+      },
+      "error": "Invalid environment variables: PORT"
+    },
+    {
+      "env": {
+        "PORT": "1e400"
+      },
+      "error": "Invalid environment variables: PORT"
+    },
+    {
+      "env": {
+        "PORT": "0"
+      },
+      "error": "Invalid environment variables: PORT"
+    },
+    {
+      "env": {
+        "PORT": "1"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 1,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "PORT": "100"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 100,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "PORT": "101"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 101,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "PORT": "-1"
+      },
+      "error": "Invalid environment variables: PORT"
+    },
+    {
+      "env": {
+        "PORT": "0.0"
+      },
+      "error": "Invalid environment variables: PORT"
+    },
+    {
+      "env": {
+        "PORT": "1."
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 1,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "PORT": "+0x10"
+      },
+      "error": "Invalid environment variables: PORT"
+    },
+    {
+      "env": {
+        "PORT": "0x"
+      },
+      "error": "Invalid environment variables: PORT"
+    },
+    {
+      "env": {
+        "PORT": "00"
+      },
+      "error": "Invalid environment variables: PORT"
+    },
+    {
+      "env": {
+        "PORT": "007"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 7,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "PORT": "1e-0"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 1,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "PORT": "10e-1"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 1,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "PORT": "9007199254740993"
+      },
+      "error": "Invalid environment variables: PORT, PORT"
+    },
+    {
+      "env": {
+        "PORT": "0.1e2"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 10,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "PORT": "e2"
+      },
+      "error": "Invalid environment variables: PORT"
+    },
+    {
+      "env": {
+        "PORT": "+"
+      },
+      "error": "Invalid environment variables: PORT"
+    },
+    {
+      "env": {
+        "PORT": "-"
+      },
+      "error": "Invalid environment variables: PORT"
+    },
+    {
+      "env": {
+        "PORT": "."
+      },
+      "error": "Invalid environment variables: PORT"
+    },
+    {
+      "env": {
+        "PORT": "1..2"
+      },
+      "error": "Invalid environment variables: PORT"
+    },
+    {
+      "env": {
+        "PORT": " + 3"
+      },
+      "error": "Invalid environment variables: PORT"
+    },
+    {
+      "env": {
+        "DB_CONNECTION_TIMEOUT_MS": ""
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_CONNECTION_TIMEOUT_MS": " 600000"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 600000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_CONNECTION_TIMEOUT_MS": "600000"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 600000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "DB_CONNECTION_TIMEOUT_MS": "600001"
+      },
+      "error": "Invalid environment variables: DB_CONNECTION_TIMEOUT_MS"
+    },
+    {
+      "env": {
+        "DB_CONNECTION_TIMEOUT_MS": "599999.9999999999999"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 600000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "QUEUE_ADMISSION_TTL_SECONDS": "59"
+      },
+      "error": "Invalid environment variables: QUEUE_ADMISSION_TTL_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_ADMISSION_TTL_SECONDS": "60"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 60,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "QUEUE_ADMISSION_TTL_SECONDS": "7200"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 7200,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "QUEUE_ADMISSION_TTL_SECONDS": "7201"
+      },
+      "error": "Invalid environment variables: QUEUE_ADMISSION_TTL_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "14"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "15"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 15,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "3600"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 3600,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "QUEUE_IDLE_TIMEOUT_SECONDS": "3601"
+      },
+      "error": "Invalid environment variables: QUEUE_IDLE_TIMEOUT_SECONDS"
+    },
+    {
+      "env": {
+        "PORT": "65535"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 65535,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "PORT": "65536"
+      },
+      "error": "Invalid environment variables: PORT"
+    },
+    {
+      "env": {
+        "PORT": "80.0"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 80,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "PORT": " 80"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 80,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "APP_ENV": "production"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "production"
+      }
+    },
+    {
+      "env": {
+        "APP_ENV": "Production"
+      },
+      "error": "Invalid environment variables: APP_ENV"
+    },
+    {
+      "env": {
+        "APP_ENV": ""
+      },
+      "error": "Invalid environment variables: APP_ENV"
+    },
+    {
+      "env": {
+        "APP_ENV": "prod"
+      },
+      "error": "Invalid environment variables: APP_ENV"
+    },
+    {
+      "env": {
+        "APP_ENV": "test"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "test"
+      }
+    },
+    {
+      "env": {
+        "APP_ENV": "development"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "TRUST_PROXY": "true"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": true,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "TRUST_PROXY": "TRUE"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": true,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "TRUST_PROXY": "True"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": true,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "TRUST_PROXY": "1"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": true,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "TRUST_PROXY": "yes"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": true,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "TRUST_PROXY": "Y"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": true,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "TRUST_PROXY": "on"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": true,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "TRUST_PROXY": "enabled"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": true,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "TRUST_PROXY": "ENABLED"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": true,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "TRUST_PROXY": "false"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "TRUST_PROXY": "0"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "TRUST_PROXY": "no"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "TRUST_PROXY": "off"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "TRUST_PROXY": "n"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "TRUST_PROXY": "N"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "TRUST_PROXY": "disabled"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "TRUST_PROXY": ""
+      },
+      "error": "Invalid environment variables: TRUST_PROXY"
+    },
+    {
+      "env": {
+        "TRUST_PROXY": " true"
+      },
+      "error": "Invalid environment variables: TRUST_PROXY"
+    },
+    {
+      "env": {
+        "TRUST_PROXY": "true "
+      },
+      "error": "Invalid environment variables: TRUST_PROXY"
+    },
+    {
+      "env": {
+        "TRUST_PROXY": "maybe"
+      },
+      "error": "Invalid environment variables: TRUST_PROXY"
+    },
+    {
+      "env": {
+        "TRUST_PROXY": "2"
+      },
+      "error": "Invalid environment variables: TRUST_PROXY"
+    },
+    {
+      "env": {
+        "JWT_SECRET": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "error": "Invalid environment variables: JWT_SECRET"
+    },
+    {
+      "env": {
+        "JWT_SECRET": "กกกกกกกกกกกกกกกกกกกกกกกกกกกกกกก"
+      },
+      "error": "Invalid environment variables: JWT_SECRET"
+    },
+    {
+      "env": {
+        "JWT_SECRET": "กกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกก"
+      },
+      "config": {
+        "DB_POOL_MAX": 20,
+        "DB_CONNECTION_TIMEOUT_MS": 5000,
+        "DB_STATEMENT_TIMEOUT_MS": 10000,
+        "QUEUE_IDLE_TIMEOUT_SECONDS": 60,
+        "QUEUE_ADMISSION_TTL_SECONDS": 600,
+        "PORT": 3000,
+        "TRUST_PROXY": false,
+        "APP_ENV": "development"
+      }
+    },
+    {
+      "env": {
+        "JWT_SECRET": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+      },
+      "error": "Invalid environment variables: JWT_SECRET"
+    },
+    {
+      "env": {
+        "JWT_SECRET": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀x"
+      },
+      "error": "Invalid environment variables: JWT_SECRET"
+    },
+    {
+      "env": {
+        "JWT_SECRET": ""
+      },
+      "error": "Invalid environment variables: JWT_SECRET"
+    },
+    {
+      "env": {
+        "DB_POOL_MAX": "0",
+        "PORT": "x",
+        "JWT_SECRET": "short",
+        "TRUST_PROXY": "maybe"
+      },
+      "error": "Invalid environment variables: DB_POOL_MAX, PORT, TRUST_PROXY, JWT_SECRET"
+    },
+    {
+      "env": {
+        "DATABASE_URL": "",
+        "QUEUE_ADMISSION_TTL_SECONDS": "1",
+        "APP_ENV": "prod"
+      },
+      "error": "Invalid environment variables: DATABASE_URL, APP_ENV, QUEUE_ADMISSION_TTL_SECONDS"
+    },
+    {
+      "env": {},
+      "error": "Invalid environment variables: DATABASE_URL, JWT_SECRET",
+      "unset": ["DATABASE_URL", "JWT_SECRET"]
+    }
+  ],
+  "migrate": [
+    {
+      "env": {
+        "DATABASE_URL": "postgres://fictional:fictional@127.0.0.1:5432/fictional"
+      },
+      "appDbPassword": ""
+    },
+    {
+      "env": {
+        "DATABASE_URL": "postgres://fictional:fictional@127.0.0.1:5432/fictional",
+        "APP_DB_PASSWORD": ""
+      },
+      "appDbPassword": ""
+    },
+    {
+      "env": {
+        "DATABASE_URL": "postgres://fictional:fictional@127.0.0.1:5432/fictional",
+        "APP_DB_PASSWORD": "abc"
+      },
+      "error": "Invalid environment variables: APP_DB_PASSWORD"
+    },
+    {
+      "env": {
+        "DATABASE_URL": "postgres://fictional:fictional@127.0.0.1:5432/fictional",
+        "APP_DB_PASSWORD": "0123456789abcdef0123456789abcdef"
+      },
+      "appDbPassword": "0123456789abcdef0123456789abcdef"
+    },
+    {
+      "env": {
+        "DATABASE_URL": "postgres://fictional:fictional@127.0.0.1:5432/fictional",
+        "APP_DB_PASSWORD": "0123456789ABCDEF0123456789ABCDEF"
+      },
+      "error": "Invalid environment variables: APP_DB_PASSWORD"
+    },
+    {
+      "env": {
+        "DATABASE_URL": "postgres://fictional:fictional@127.0.0.1:5432/fictional",
+        "APP_DB_PASSWORD": "0123456789abcdef0123456789abcde"
+      },
+      "error": "Invalid environment variables: APP_DB_PASSWORD"
+    },
+    {
+      "env": {
+        "DATABASE_URL": "postgres://fictional:fictional@127.0.0.1:5432/fictional",
+        "APP_DB_PASSWORD": " 0123456789abcdef0123456789abcdef"
+      },
+      "error": "Invalid environment variables: APP_DB_PASSWORD"
+    },
+    {
+      "env": {
+        "DATABASE_URL": "postgres://fictional:fictional@127.0.0.1:5432/fictional",
+        "APP_DB_PASSWORD": "0123456789abcdef0123456789abcdef0"
+      },
+      "appDbPassword": "0123456789abcdef0123456789abcdef0"
+    },
+    {
+      "env": {},
+      "error": "Invalid environment variables: DATABASE_URL"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+# golangci-lint v2 (pinned in package.json, run with `pnpm --filter api-go lint`). The linters
+# CLAUDE.md "Code style (Go)" requires, plus gofmt and goimports as formatters. Skipping a rule
+# needs `//nolint:<rule> // <reason>` on the one line, never a file or a directory here.
+version: '2'
+
+run:
+  timeout: 5m
+  tests: true
+
+linters:
+  # errcheck, govet, ineffassign, staticcheck, unused.
+  default: standard
+  enable:
+    - bodyclose
+    - errorlint
+    - gosec
+    - noctx
+    - revive
+    - rowserrcheck
+    - sqlclosecheck
+  settings:
+    errcheck:
+      # `_ = x.Close()` must stay explicit and commented; a bare call is still an error.
+      check-blank: false
+    govet:
+      enable-all: true
+      disable:
+        # Field order is for people reading the struct, not for saving bytes.
+        - fieldalignment
+        # `if err := ...; err != nil` inside a function with its own err is idiomatic Go.
+        - shadow
+    revive:
+      rules:
+        - name: exported
+        - name: package-comments
+        - name: var-naming
+        - name: error-strings
+        - name: error-naming
+        - name: receiver-naming
+        - name: indent-error-flow
+        - name: errorf
+        - name: unused-parameter
+        - name: context-as-argument
+        - name: context-keys-type
+        - name: early-return
+        - name: superfluous-else
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/tanapoom1997/club-registration/apps/api-go

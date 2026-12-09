@@ -48,6 +48,14 @@ jobs:
         with:
           node-version-file: .nvmrc
 
+      # The Go api (apps/api-go, docs/go-migration.md): typecheck, lint, test:coverage and build
+      # below reach go vet, golangci-lint, go test -race and go build through its package.json.
+      # The version is go.mod's toolchain line; the module and build caches are keyed on go.sum.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: apps/api-go/go.mod
+          cache-dependency-path: apps/api-go/go.sum
+
       # pnpm comes from the packageManager field, same as on a developer machine.
       - run: corepack enable
 
@@ -60,7 +68,9 @@ jobs:
       - run: pnpm lint
 
       # Testcontainers starts real Postgres containers through the runner's Docker. With coverage,
-      # so a change that lowers it below a package's thresholds (its vitest config) fails here.
+      # so a change that lowers it below a package's thresholds (its vitest config, or
+      # apps/api-go/scripts/test-coverage.sh) fails here. The Go tests also run the Node api's
+      # migrate command (Node and the install above) to prove both migrate the same schema.
       - run: pnpm test:coverage
 
       - run: pnpm build
@@ -105,9 +115,9 @@ jobs:
 
       - run: pnpm e2e
 
-  # Builds the production images (Dockerfile targets api and web) and runs them together with
-  # Postgres, checking health, Caddy's headers and SPA fallback, non-root users, image contents and
-  # graceful shutdown. Then runs the production compose stack (compose.prod.yml) over HTTPS with
+  # Builds the production images (Dockerfile targets api and web, and api-go for the Go rewrite)
+  # and runs them together with Postgres, checking health, Caddy's headers and SPA fallback,
+  # non-root users, image contents and graceful shutdown. Then runs the production compose stack (compose.prod.yml) over HTTPS with
   # Caddy's local CA: redirect, HSTS, migrate, create-admin, reachability, body limit, log
   # rotation and data/certificates surviving restarts. Then backs up and restores that stack
   # (scripts/backup.sh, scripts/restore.sh) against a local MinIO as S3, using the runner's

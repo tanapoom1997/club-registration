@@ -1,6 +1,6 @@
 # แผนย้าย api เป็น Go
 
-**สถานะ:** G0 ผ่านแล้ว (2026-12-04) ยังไม่เริ่ม G1 (ตัดสินใจย้ายเมื่อ 2026-12-04) เอกสารนี้เป็นแผน ไม่ใช่สเปกของระบบ จนกว่าจะถึง PR สุดท้าย (G9) README และ CLAUDE.md ยังอธิบายระบบ Node ที่ใช้อยู่จริง
+**สถานะ:** G0 ผ่านแล้ว (2026-12-04) G1 ทำแล้ว (2026-12-05 ดู [ผล G1](#ผล-g1)) ต่อไป G2 (ตัดสินใจย้ายเมื่อ 2026-12-04) เอกสารนี้เป็นแผน ไม่ใช่สเปกของระบบ จนกว่าจะถึง PR สุดท้าย (G9) README และ CLAUDE.md ยังอธิบายระบบ Node ที่ใช้อยู่จริง
 
 ## เหตุผลและขอบเขต
 
@@ -58,14 +58,16 @@
 
 แต่ละข้อมีค่าเริ่มต้น ถ้าไม่เปลี่ยนจะทำตามนั้น
 
+**ตัดสินแล้ว (2026-12-05):** D2, D4, D5 และ D6 ผู้ใช้เลือกค่าเริ่มต้นทั้งหมด คือโฟลเดอร์ `apps/api-go/` ชื่อ env เดิมยกเว้น `APP_ENV` แทน `NODE_ENV` คำสั่ง Go ห่อด้วย `apps/api-go/package.json` และ dependency ตามตารางด้านล่างเท่านั้น (ตัวที่ไม่อยู่ในตารางต้องถามก่อน) ส่วน D1 และ D3 ยังเป็นค่าเริ่มต้นที่รอยืนยันก่อน G9
+
 | # | เรื่อง | ค่าเริ่มต้น | ทางเลือก |
 |---|---|---|---|
 | D1 | ลบ `apps/api` (Node) เมื่อไหร่ | ใน PR ของ G9 หลัง Go ผ่าน E2E ครบ โดย tag `node-api-final` ไว้ก่อนลบ | ลบทันทีบน branch ยาวแยกจาก `main` (ต้องอ่านโค้ดเก่าผ่าน `git show` ตลอด) |
-| D2 | โฟลเดอร์ของ Go | `apps/api-go/` ระหว่างย้าย แล้วย้ายเป็น `apps/api/` ใน G9 | ใช้ `apps/api-go/` ต่อไปหลัง cutover |
+| D2 | โฟลเดอร์ของ Go (**ตัดสินแล้ว: ค่าเริ่มต้น**) | `apps/api-go/` ระหว่างย้าย แล้วย้ายเป็น `apps/api/` ใน G9 | ใช้ `apps/api-go/` ต่อไปหลัง cutover |
 | D3 | E2E ระหว่างย้าย | รัน E2E กับ Go ครั้งเดียวตอน G9 ระหว่างทางพึ่ง integration test ของ Go ที่ย้ายมาจาก Vitest | ให้ proxy แบ่ง path ไป Go/Node แล้วรัน E2E ทุกขั้น (ต้องทำ JWT/cookie ให้ตรงกันตั้งแต่ G2 และ setup ซับซ้อนขึ้น) |
-| D4 | ชื่อ env | คงชื่อเดิมทุกตัว ยกเว้น `NODE_ENV` เปลี่ยนเป็น `APP_ENV` (ยังไม่มี production จึงเปลี่ยนได้ฟรี) | คง `NODE_ENV` ไว้ |
-| D5 | คำสั่งในเครื่องและ CI | ห่อคำสั่ง Go ด้วย `apps/api-go/package.json` (`test`, `test:coverage`, `typecheck` = `go vet`, `build`, `lint`) ให้ `pnpm test`, `pnpm typecheck` ฯลฯ ที่ root ยังเป็นคำสั่งเดียวตามกฎของ CI | แยกคำสั่ง Go ออกมาแล้วแก้กฎใน CLAUDE.md |
-| D6 | Go dependency | ตามตารางด้านล่าง (ต้องอนุมัติ เพราะ CLAUDE.md ห้ามเพิ่ม dependency ใหญ่โดยไม่ถาม) | |
+| D4 | ชื่อ env (**ตัดสินแล้ว: ค่าเริ่มต้น**) | คงชื่อเดิมทุกตัว ยกเว้น `NODE_ENV` เปลี่ยนเป็น `APP_ENV` (ยังไม่มี production จึงเปลี่ยนได้ฟรี) | คง `NODE_ENV` ไว้ |
+| D5 | คำสั่งในเครื่องและ CI (**ตัดสินแล้ว: ค่าเริ่มต้น**) | ห่อคำสั่ง Go ด้วย `apps/api-go/package.json` (`test`, `test:coverage`, `typecheck` = `go vet`, `build`, `lint`) ให้ `pnpm test`, `pnpm typecheck` ฯลฯ ที่ root ยังเป็นคำสั่งเดียวตามกฎของ CI | แยกคำสั่ง Go ออกมาแล้วแก้กฎใน CLAUDE.md |
+| D6 | Go dependency (**ตัดสินแล้ว: ค่าเริ่มต้น**) | ตามตารางด้านล่าง (ต้องอนุมัติ เพราะ CLAUDE.md ห้ามเพิ่ม dependency ใหญ่โดยไม่ถาม) | |
 
 ### Go dependency ที่เสนอ
 
@@ -139,6 +141,30 @@
 - **เทสต์ที่ย้าย:** `config`, `logging`, `health`, `migrate`, `db-role` (ตรวจสิทธิ์ของ `club_app` ตาม `EXPECTED_PRIVILEGES`), `schema` และ helper ใน `test/support/postgres.ts` (ต่อด้วย `club_app`, `truncateAsOwner`)
 - **ทำเพิ่ม:** stage `api-go` ใน `Dockerfile` (distroless nonroot) กับ job CI ที่รัน `go vet`, `golangci-lint`, `go test` พร้อม coverage threshold และ `govulncheck` ใน `audit.yml` และ Dependabot `gomod`
 - **เสร็จเมื่อ:** `pnpm test` ที่ root รันเทสต์ของ Go ด้วย และ CI เขียว
+
+#### ผล G1
+
+**ทำแล้ว (2026-12-05)** โครงอยู่ที่ `apps/api-go/`: `cmd/club-api` (subcommand `serve`, `migrate`, `healthcheck`), `internal/config`, `internal/db` (pool, `Querier`, `WithTx`, role ของ `club_app`), `internal/migrate`, `internal/httpapi`, `internal/logging`, `internal/apperr` และ `internal/pgtest` (helper ของเทสต์ ใช้ `postgres:18-alpine` และต่อด้วย `club_app` เหมือน Node) dependency ตรงมีแค่ `pgx/v5` และ `testcontainers-go` (โมดูล postgres) ตาม D6
+
+- **migration ที่ฝังใน binary:** `//go:embed` อ่านไฟล์นอกโฟลเดอร์ของ module หรือตาม symlink ไม่ได้ จึง copy ไฟล์ `.sql` ทั้งชุดจาก `apps/api/migrations/` ไปไว้ที่ `apps/api-go/migrations/` แบบไม่แก้สักไบต์ (`go generate ./migrations` ทำให้) แล้วให้ `TestCopiesMatchNode` ล้มทันทีที่สองโฟลเดอร์ต่างกัน ซึ่งรันใน `pnpm test:coverage` ของ CI อยู่แล้ว เทสต์นี้และไฟล์ต้นทางหายไปพร้อม `apps/api` ใน G9
+- **runner เขียนเองแบบ node-pg-migrate 9:** ตาราง `pgmigrations` เดิม, advisory lock `7241865325823964` แบบ `pg_try_advisory_lock` (ไม่รอ), เรียงไฟล์ตามเลขนำหน้า, ปฏิเสธเมื่อ migration ที่ยังไม่รันมาก่อนตัวที่รันแล้ว, 1 transaction ต่อ 1 ไฟล์ และตัดส่วน `-- Up Migration` ด้วย regex เดียวกัน มีเทสต์ที่รัน `migrate.ts` ของ Node จริงแล้วยืนยันว่าฐานที่ Node migrate แล้ว Go ไม่มีอะไรต้องทำ และกลับกัน และ `pg_dump --schema-only` ของสองฐานเหมือนกัน
+- **เครื่องมือ:** pin เวอร์ชันใน `apps/api-go/package.json` แล้วรันด้วย `go run <module>@<version>` (golangci-lint 2.15.0, govulncheck 1.10.0) คำสั่งเดียวกันทั้งในเครื่องและ CI ไม่ต้องติดตั้งเอง checksum ตรวจผ่าน sum.golang.org ข้อเสียคือ Dependabot ไม่อัปเดตเวอร์ชันพวกนี้ให้ ต้องแก้เอง govulncheck สแกน `./...` ซึ่งรวม `internal/pgtest` และ testcontainers (เหมือน `pnpm audit` ที่รวม devDependencies) จึงอัปเดต `klauspost/compress` และ `otel` ที่ testcontainers ดึงมาเป็นเวอร์ชันที่แก้ GO-2026-6865 กับช่องโหว่ของ otel แล้ว coverage ใช้ `scripts/test-coverage.sh` (นับข้าม package ยกเว้น `internal/pgtest`) ได้ 93.9% ตั้งพื้นไว้ 93%
+- **วิธีเทียบ contract:** รัน api ของ Node จริง (Node 24, `NODE_ENV=production`, ต่อด้วย `club_app`) กับ Postgres ชั่วคราว ยิง request ราว 90 แบบ (route ไม่มี, method ผิด, path ไม่สะอาด, JSON เสีย, body เกิน 64 KiB, content type ต่างๆ, prototype poisoning, DB ล่ม) แล้วจดสถานะ body header และ `Connection: close` ลงเป็นตารางใน `internal/httpapi/parity_test.go` ส่วน env จดผลของ `loadConfig` 237 กรณีและ `loadMigrateConfig` 9 กรณีไว้ใน `internal/config/testdata/node-vectors.json` (ข้อมูลสมมติทั้งหมด) และตาราง error code/status/message ตรวจกับ `packages/shared/src/error.ts` และ `apps/api/src/errors.ts` โดยตรง
+- **helper decode request:** `decode` ตรวจ key ตรงตัวพิมพ์ (key ผิดตัวพิมพ์คือ key ที่ไม่รู้จัก), strict ปฏิเสธ key เกิน, plain object ตัดทิ้ง, JSON ต่อท้าย/`__proto__` ได้ 400 `bad_request` เหมือน Fastify และ `Optional[T]` แยก ไม่ส่ง/`null`/ค่า
+
+ต่างจาก Node โดยตั้งใจหรือเลี่ยงไม่ได้ (จดไว้ตามหลักการข้อ 1 ยังไม่แก้ฝั่ง Node):
+
+- path ที่ percent-encoding เสีย (`/api/%zz`) Go ตอบ `400` text/plain ของ `net/http` เอง ส่วน Node ตอบ `400` JSON รูปแบบภายในของ Fastify (`FST_ERR_BAD_URL`) ทั้งคู่ไม่ใช่รูปแบบ `{ code, message }` ของเรา
+- reason phrase ของ 413 คือ `Request Entity Too Large` (Node: `Payload Too Large`) status เดียวกัน และ Go ไม่ส่ง header `Keep-Alive: timeout=72` (HTTP/1.1 keep-alive อยู่แล้ว ตั้ง `IdleTimeout` 72 วินาทีเท่า Fastify)
+- JSON ที่ Go เขียนยัง escape U+2028/U+2029 เป็น `\u2028` (Node ไม่ escape) ค่าหลัง parse เท่ากัน ส่วน `<`, `>`, `&` ไม่ escape เหมือน Node แล้ว
+- log เป็น `slog` JSON (`time` แบบ ISO มิลลิวินาที, `level` ตัวเล็ก) ไม่ใช่ pino (เลข level, `pid`, `hostname`) แต่ key ที่มีความหมายเหมือนเดิม (`reqId`, `req`, `res.statusCode`, `responseTime`, `err.code`/`constraint`/`table`) และ error ของ Go ไม่มี stack ยกเว้น panic
+- pool ของ pgx ใช้ `sslmode=prefer` เป็นค่าเริ่มต้น (ลอง TLS ก่อนถ้า server รองรับ) ส่วน node-postgres ไม่ใช้ TLS ถ้า URL ไม่สั่ง Postgres ใน compose ไม่เปิด TLS จึงได้ผลเดียวกัน
+
+เรื่องที่ขั้นหลังต้องรู้:
+
+- Zod `int()` รับ `1.0` แต่ `encoding/json` ไม่ยอม decode `1.0` เป็น `int` ตอนทำ schema จริง (G3 เป็นต้นไป) ต้องมี type ตัวเลขของตัวเองหรือ golden vector ของกรณีนี้
+- pgx ใส่ค่าลงข้อความ error เมื่อ encode argument หรือ scan column ไม่ได้ `logging.Err` จึงซ่อนข้อความสองแบบนี้ไว้ด้วย (นอกจาก data exception ของ Postgres)
+- ลำดับ hook ของ Fastify: parse body ก่อน guard เสมอ (`router.handle` ทำแล้ว: JSON เสียได้ 400 แม้ไม่ได้ login) ส่วน guard ของ route admin และนักเรียนเป็น `preValidation` ซึ่งมาก่อน validate (ไม่ login แล้วส่ง field เกินได้ 401 ไม่ใช่ 400) แต่ `/auth/change-password` ใช้ guard แบบ `preHandler` ซึ่งมาหลัง validate ต้องคงลำดับของแต่ละ route ตอน port
 
 ### G2: Auth และบัญชี
 
