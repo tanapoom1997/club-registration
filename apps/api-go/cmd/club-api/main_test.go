@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net"
 	"net/http"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -352,4 +353,118 @@ func TestMigrateCommand(t *testing.T) {
 			t.Fatalf("error %v\nstderr:\n%s", err, errOut.String())
 		}
 	})
+}
+
+// Ported from what apps/api/src/create-admin.ts does as a command (its service is tested in
+// internal/auth).
+func TestCreateAdminCommand(t *testing.T) {
+	pg := pgtest.StartMigrated(t)
+	// In production it runs as club_app, like the api.
+	vars := map[string]string{"DATABASE_URL": pg.AppURL()}
+	createAdmin := func(t *testing.T, args ...string) (string, string, error) {
+		t.Helper()
+		var stdout, stderr bytes.Buffer
+		err := run(t.Context(), append([]string{"create-admin"}, args...), env(vars), &stdout, &stderr)
+		return stdout.String(), stderr.String(), err
+	}
+
+	t.Run("refuses anything but one valid login ID with the usage and exit code 2", func(t *testing.T) {
+		for _, args := range [][]string{nil, {"a", "b"}, {"bad id"}, {"-x"}, {"--reset", "admin"}, {strings.Repeat("a", 65)}} {
+			_, stderr, err := createAdmin(t, args...)
+
+			var exit *exitError
+			if !errors.As(err, &exit) || exit.code != 2 || !strings.Contains(stderr, "usage: club-api create-admin <login_id>") {
+				t.Errorf("create-admin %v: %v, %q", args, err, stderr)
+			}
+		}
+	})
+
+	t.Run("needs DATABASE_URL and nothing else", func(t *testing.T) {
+		err := run(t.Context(), []string{"create-admin", "fictional"}, env(nil), &bytes.Buffer{}, &bytes.Buffer{})
+
+		var cfgErr *config.Error
+		if !errors.As(err, &cfgErr) || !strings.Contains(err.Error(), "DATABASE_URL") || strings.Contains(err.Error(), "JWT_SECRET") {
+			t.Errorf("error = %v", err)
+		}
+	})
+
+	t.Run("creates the admin, shows its password once and forces a change", func(t *testing.T) {
+		stdout, stderr, err := createAdmin(t, "--", "  Fictional-Admin  ")
+
+		if err != nil || stderr != "" {
+			t.Fatalf("err %v, stderr %q", err, stderr)
+		}
+		lines := strings.Split(strings.TrimSuffix(stdout, "\n"), "\n")
+		if len(lines) != 2 || lines[0] != `Created admin "fictional-admin". It must change this password at first login.` ||
+			!regexp.MustCompile(`^Initial password \(shown once, not stored\): [a-km-np-z2-9]{16}$`).MatchString(lines[1]) {
+			t.Errorf("stdout = %q", stdout)
+		}
+		var role string
+		var mustChange bool
+		conn, err := pgx.Connect(t.Context(), pg.OwnerURL())
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = conn.Close(t.Context()) }()
+		if err := conn.QueryRow(t.Context(), "SELECT role, must_change_password FROM users WHERE login_id = 'fictional-admin'").
+			Scan(&role, &mustChange); err != nil || role != "admin" || !mustChange {
+			t.Errorf("row: %s %v %v", role, mustChange, err)
+		}
+	})
+
+	t.Run("says an existing admin is left alone", func(t *testing.T) {
+		if _, _, err := createAdmin(t, "fictional-again"); err != nil {
+			t.Fatal(err)
+		}
+
+		stdout, _, err := createAdmin(t, "fictional-again")
+
+		if err != nil || stdout != "Admin \"fictional-again\" already exists; nothing changed.\n" {
+			t.Errorf("%v, %q", err, stdout)
+		}
+	})
+
+	t.Run("refuses a login ID a student has, with exit code 1", func(t *testing.T) {
+		pg.ExecAsOwner(t, `INSERT INTO users (login_id, full_name, role, password_hash)
+       VALUES ('fictional-student', 'Fictional', 'student', '!unissued')`)
+
+		stdout, stderr, err := createAdmin(t, "fictional-student")
+
+		if !errors.Is(err, errReported) || stdout != "" ||
+			stderr != "\"fictional-student\" already exists as a student; nothing changed.\n" {
+			t.Errorf("%v, %q, %q", err, stdout, stderr)
+		}
+	})
+
+	t.Run("reports a database it cannot reach", func(t *testing.T) {
+		err := run(t.Context(), []string{"create-admin", "fictional"},
+			env(map[string]string{"DATABASE_URL": pgtest.UnreachableURL}), &bytes.Buffer{}, &bytes.Buffer{})
+
+		if err == nil || errors.Is(err, errReported) {
+			t.Errorf("error = %v", err)
+		}
+	})
+}
+
+func TestExitCode(t *testing.T) {
+	tests := []struct {
+		err    error
+		code   int
+		stderr string
+	}{
+		{nil, 0, ""},
+		{errUsage, 2, ""},
+		{errReported, 1, ""},
+		{errors.New("fictional failure"), 1, "club-api: fictional failure\n"},
+	}
+	for _, tt := range tests {
+		var stderr bytes.Buffer
+
+		if code := exitCode(tt.err, &stderr); code != tt.code || stderr.String() != tt.stderr {
+			t.Errorf("exitCode(%v) = %d, %q", tt.err, code, stderr.String())
+		}
+	}
+	if errUsage.Error() != "exit status 2" {
+		t.Errorf("errUsage = %q", errUsage.Error())
+	}
 }

@@ -84,11 +84,12 @@ scripts/smoke-backup.sh   # backup/restore จริงกับ stack (:80, พ
 Go api ระหว่างย้าย (`apps/api-go`, [docs/go-migration.md](docs/go-migration.md)) ต้องมี Go ตาม `toolchain` ใน `go.mod` คำสั่ง root ข้างบน (`typecheck`, `lint`, `test`, `test:coverage`, `build`) รวม Go แล้วผ่าน `apps/api-go/package.json` เครื่องมือ pin เวอร์ชันใน `package.json` นั้นและรันด้วย `go run <module>@<version>`
 
 ```bash
-pnpm --filter api-go test     # go test -race ./... (Testcontainers ต้องเปิด Docker เทสต์ interop รัน migrate ของ Node ด้วย Node 24)
+pnpm --filter api-go test     # go test -race ./... (Testcontainers ต้องเปิด Docker เทสต์ interop รัน migrate และ server ของ Node ด้วย Node 24)
 pnpm --filter api-go lint     # go mod tidy -diff + golangci-lint (.golangci.yml)
 pnpm audit:go                 # govulncheck
 (cd apps/api-go && go generate ./migrations)   # copy migration ใหม่จาก apps/api/migrations (เทสต์ล้มถ้าสองที่ไม่ตรงกัน)
-(cd apps/api-go && go run ./cmd/club-api serve)   # หรือ migrate / healthcheck: env ชุดเดียวกับ Node แต่ APP_ENV แทน NODE_ENV และไม่อ่าน .env เอง
+(cd apps/api-go && go run ./cmd/club-api serve)   # หรือ migrate / healthcheck / create-admin <login_id>: env ชุดเดียวกับ Node แต่ APP_ENV แทน NODE_ENV และไม่อ่าน .env เอง
+(cd apps/api-go && go run ./cmd/club-dev seed-dev [--reset])   # บัญชี demo ชุดเดียวกับ Node (DATABASE_URL ของเจ้าของ) เขียน .dev-credentials.txt ที่ root ไฟล์เดียวกัน ไม่ยอมรันเมื่อ APP_ENV=production และไม่อยู่ใน image
 ```
 
 Production (บนเครื่องจริง รายละเอียดดู [docs/operations.md](docs/operations.md#compose-ของ-production-o2)) ใช้ `compose.prod.yml` คู่กับ env file เสมอ ทุก service ใช้ `<<: *hardening` (`cap_drop: [ALL]`, `no-new-privileges`, `read_only` + tmpfs เท่าที่ต้องเขียน postgres รันเป็น uid 70) service ใหม่ต้องใส่ด้วย ไฟล์จริง `deploy/production.env` (gitignored ด้วย `*.env`) ทำจาก `deploy/production.env.example` ห้าม commit ค่าจริง และ `docker-compose.yml` ยังเป็น Postgres ของ dev อย่างเดียว

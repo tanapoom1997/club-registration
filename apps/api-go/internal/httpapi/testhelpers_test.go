@@ -16,9 +16,11 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/tanapoom1997/club-registration/apps/api-go/internal/auth"
 	"github.com/tanapoom1997/club-registration/apps/api-go/internal/config"
 	"github.com/tanapoom1997/club-registration/apps/api-go/internal/db"
 	"github.com/tanapoom1997/club-registration/apps/api-go/internal/logging"
+	"github.com/tanapoom1997/club-registration/apps/api-go/internal/pgtest"
 )
 
 // logBuffer collects log lines; the server writes them from its own goroutines.
@@ -79,15 +81,37 @@ type testApp struct {
 	logs    *logBuffer
 }
 
-func newTestApp(t *testing.T, pinger Pinger, trustProxy bool, extra func(*router)) *testApp {
+func newTestApp(t *testing.T, database Database, trustProxy bool, extra func(*router)) *testApp {
+	t.Helper()
+	var withAPI func(*router, *api)
+	if extra != nil {
+		withAPI = func(rt *router, _ *api) { extra(rt) }
+	}
+	return newAppWith(t, Options{DB: database, TrustProxy: trustProxy}, withAPI)
+}
+
+// newAppWith builds the handler from opts, filling in what a test leaves out: a capturing
+// logger, a random JWT secret and a hasher of its own.
+func newAppWith(t *testing.T, opts Options, extra func(*router, *api)) *testApp {
 	t.Helper()
 	logs := &logBuffer{}
-	h := newHandler(Options{
-		DB:         pinger,
-		Logger:     logging.New(logs, slog.LevelDebug),
-		TrustProxy: trustProxy,
-	}, extra)
-	return &testApp{handler: h, logs: logs}
+	opts.Logger = logging.New(logs, slog.LevelDebug)
+	if opts.JWTSecret == "" {
+		opts.JWTSecret = pgtest.RandomHex(t, 32)
+	}
+	if opts.Hasher == nil {
+		opts.Hasher = newHasher(t)
+	}
+	return &testApp{handler: newHandler(opts, extra), logs: logs}
+}
+
+func newHasher(t *testing.T) *auth.Hasher {
+	t.Helper()
+	h, err := auth.NewHasher(auth.DefaultHashSlots)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return h
 }
 
 // serve answers r in process, like Fastify's inject.

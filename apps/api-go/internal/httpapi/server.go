@@ -9,6 +9,8 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/tanapoom1997/club-registration/apps/api-go/internal/auth"
+	"github.com/tanapoom1997/club-registration/apps/api-go/internal/db"
 	"github.com/tanapoom1997/club-registration/apps/api-go/internal/logging"
 )
 
@@ -27,12 +29,24 @@ type Pinger interface {
 	Ping(ctx context.Context) error
 }
 
+// Database is the pool as the routes use it: queries, and a ping for the health check.
+type Database interface {
+	Pinger
+	db.Querier
+}
+
 // Options is what the handler is built from.
 type Options struct {
-	DB     Pinger
+	DB     Database
 	Logger *slog.Logger
 	// TrustProxy: the api sits behind Caddy, so X-Forwarded-* describe the client.
 	TrustProxy bool
+	// JWTSecret signs the session tokens.
+	JWTSecret string
+	// Hasher bounds Argon2 work for the whole process; commands that hash share none of it.
+	Hasher *auth.Hasher
+	// Now is the clock of sessions and rate limits; nil means time.Now. Tests move it.
+	Now func() time.Time
 }
 
 // NewHandler returns the api's whole HTTP handler.
@@ -40,12 +54,18 @@ func NewHandler(opts Options) http.Handler {
 	return newHandler(opts, nil)
 }
 
-// newHandler lets tests add routes of their own before the handler is built.
-func newHandler(opts Options, extra func(*router)) http.Handler {
+// newHandler lets tests add routes of their own (with the api they would use) before the
+// handler is built.
+func newHandler(opts Options, extra func(*router, *api)) http.Handler {
+	if opts.Now == nil {
+		opts.Now = time.Now
+	}
+	a := newAPI(opts)
 	rt := newRouter()
 	rt.handle(http.MethodGet, "/api/health", health(opts.DB))
+	a.authRoutes(rt)
 	if extra != nil {
-		extra(rt)
+		extra(rt, a)
 	}
 	return observe(rt, opts.Logger, opts.TrustProxy)
 }
