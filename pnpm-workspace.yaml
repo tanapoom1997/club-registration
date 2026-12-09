@@ -22,6 +22,13 @@ peerDependencyRules:
   allowedVersions:
     eslint-plugin-jsx-a11y>eslint: '10'
 
+# exceljs 4.4.0 (the latest stable) declares unzipper ^0.10.11, which has GHSA-2756-j7rr-9464
+# (Zip Slip in Extract, fixed in 0.12.4). exceljs only calls unzipper.Parse, in its streaming
+# reader (ExcelJS.stream.xlsx.WorkbookReader) that this app does not use: imports go through
+# workbook.xlsx.load (JSZip). Remove this once an exceljs release depends on a patched unzipper.
+overrides:
+  'exceljs>unzipper': 0.12.5
+
 # `pnpm audit:deps` (and the Audit workflow) fail on high or critical advisories. An advisory is
 # ignored here only when it has no fixed release and cannot reach this app; remove each entry as
 # soon as a fix is published (Dependabot then raises the update). docs/operations.md "Dependency audit".
