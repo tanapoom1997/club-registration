@@ -12,10 +12,9 @@ import (
 
 // Ported case by case from apps/api/test/queue-gate.test.ts: in an open round, the club list and
 // a student's own register, change and waitlist join need a live admitted queue ticket;
-// everything else does not. The Node file makes tickets through the queue endpoints, which come
-// in G4; here the same rows are written with SQL (seattest: an admission, a waiting ticket, done,
-// expired, and a rewind of the clock in the rows). Its case of an admin seating a student who
-// holds no ticket waits for the admin endpoints (G6).
+// everything else does not. Tickets are made through the queue endpoints, as in Node (join, done,
+// and another student's join for the expiry), with the clock moved in the rows (RewindTickets).
+// Its case of an admin seating a student who holds no ticket waits for the admin endpoints (G6).
 
 const gateClubName = "ชุมนุมสมมติ คิวเลือก"
 
@@ -90,9 +89,20 @@ func (e *seatEnv) footprint(t *testing.T, roundID, studentID int) footprint {
 	}
 }
 
-func (e *seatEnv) admit(t *testing.T, roundID, studentID int) {
+// admit lets the student into their turn through the join endpoint.
+func (e *seatEnv) admit(t *testing.T, studentID int) {
 	t.Helper()
-	seattest.AdmitDirectly(t, e.pool, roundID, []int{studentID})
+	if got := ticketOf(t, e.queueJoin(t, studentID)); got != "admitted" {
+		t.Fatalf("student %d joined: %s", studentID, got)
+	}
+}
+
+// release gives the student's turn up through the done endpoint.
+func (e *seatEnv) release(t *testing.T, studentID int) {
+	t.Helper()
+	if a := e.done(t, studentID); a.status != http.StatusOK {
+		t.Fatalf("done of student %d: %d %s", studentID, a.status, a.body)
+	}
 }
 
 func TestQueueGateOnTheStudentRoutes(t *testing.T) {
@@ -109,26 +119,28 @@ func TestQueueGateOnTheStudentRoutes(t *testing.T) {
 		{"no ticket at all", func(*testing.T, int, int) {}},
 		{"a waiting ticket", func(t *testing.T, roundID, studentID int) {
 			seattest.SetMaxActive(t, e.pool, roundID, ptr(1))
-			e.admit(t, roundID, seattest.CreateStudent(t, e.pool, 1))
-			seattest.AddWaitingTicket(t, e.pool, roundID, studentID)
+			e.admit(t, seattest.CreateStudent(t, e.pool, 1))
+			if got := ticketOf(t, e.queueJoin(t, studentID)); got != waitingAt(1) {
+				t.Fatalf("joined: %s", got)
+			}
 		}},
-		{"an admitted ticket left idle past the timeout", func(t *testing.T, roundID, studentID int) {
-			e.admit(t, roundID, studentID)
+		{"an admitted ticket left idle past the timeout", func(t *testing.T, _, studentID int) {
+			e.admit(t, studentID)
 			seattest.RewindTickets(t, e.pg.OwnerURL(), []int{studentID}, idle+1, 0)
 		}},
-		{"an admitted ticket past its admission TTL, though still polled", func(t *testing.T, roundID, studentID int) {
-			e.admit(t, roundID, studentID)
+		{"an admitted ticket past its admission TTL, though still polled", func(t *testing.T, _, studentID int) {
+			e.admit(t, studentID)
 			seattest.RewindTickets(t, e.pg.OwnerURL(), []int{studentID}, 0, ttl+1)
 		}},
-		{"a ticket marked expired by a later queue write", func(t *testing.T, roundID, studentID int) {
-			e.admit(t, roundID, studentID)
+		{"a ticket marked expired by a later queue write", func(t *testing.T, _, studentID int) {
+			e.admit(t, studentID)
 			seattest.RewindTickets(t, e.pg.OwnerURL(), []int{studentID}, idle+1, 0)
-			// What another student's join does to it: the round's expiry, so the row says expired.
-			seattest.ExpireTicket(t, e.pool, studentID)
+			// Another student's join runs the round's expiry, so the row itself says expired.
+			e.admit(t, seattest.CreateStudent(t, e.pool, 1))
 		}},
-		{"a released (done) ticket", func(t *testing.T, roundID, studentID int) {
-			e.admit(t, roundID, studentID)
-			seattest.ReleaseTicket(t, e.pool, studentID)
+		{"a released (done) ticket", func(t *testing.T, _, studentID int) {
+			e.admit(t, studentID)
+			e.release(t, studentID)
 		}},
 	}
 
@@ -202,7 +214,7 @@ func TestQueueGateOnTheStudentRoutes(t *testing.T) {
 
 		e.run(t, string(route)+" in an open round goes through with a live admitted ticket", func(t *testing.T) {
 			roundID, studentID, send := e.stage(t, route)
-			e.admit(t, roundID, studentID)
+			e.admit(t, studentID)
 			before := e.footprint(t, roundID, studentID)
 
 			if got := send(); got.status != http.StatusOK {
@@ -231,13 +243,13 @@ func TestQueueGateOnTheStudentRoutes(t *testing.T) {
 
 		e.run(t, string(route)+" replays a key that went through after the ticket ended, and writes nothing more", func(t *testing.T) {
 			roundID, studentID, send := e.stage(t, route)
-			e.admit(t, roundID, studentID)
+			e.admit(t, studentID)
 			key := seattest.NewKey(t)
 			first := send(key)
 			if first.status != http.StatusOK {
 				t.Fatalf("first %d %s", first.status, first.body)
 			}
-			seattest.ReleaseTicket(t, e.pool, studentID)
+			e.release(t, studentID)
 			after := e.footprint(t, roundID, studentID)
 
 			replayed := send(key)
@@ -256,7 +268,7 @@ func TestQueueGateOnTheStudentRoutes(t *testing.T) {
 			if got := send(key).code(t); got != "queue_required" {
 				t.Fatalf("first: %s", got)
 			}
-			e.admit(t, roundID, studentID)
+			e.admit(t, studentID)
 
 			if got := send(key).status; got != http.StatusOK {
 				t.Errorf("retried %d", got)
@@ -320,11 +332,11 @@ func TestQueueGateOnTheStudentRoutes(t *testing.T) {
 		seattest.SeatStudent(t, e.pool, studentID,
 			seattest.CreateClub(t, e.pool, roundID, seattest.UniqueCode(t), seattest.ClubOptions{}))
 		full := e.gateFullClub(t, roundID)
-		e.admit(t, roundID, studentID)
+		e.admit(t, studentID)
 		if got := e.send(t, http.MethodPost, waitlistURL, studentID, clubBody(full, seattest.NewKey(t))).status; got != http.StatusOK {
 			t.Fatalf("join %d", got)
 		}
-		seattest.ReleaseTicket(t, e.pool, studentID)
+		e.release(t, studentID)
 
 		left := e.send(t, http.MethodPost, leaveURL, studentID, keyBody(seattest.NewKey(t)))
 		cancelled := e.send(t, http.MethodPost, cancelURL, studentID, keyBody(seattest.NewKey(t)))
@@ -385,11 +397,11 @@ func TestQueueGateOnTheStudentRoutes(t *testing.T) {
 			seattest.ClubOptions{Capacity: seattest.Capacity(1)})
 		seattest.SeatStudent(t, e.pool, holder, clubID)
 		waiter := seattest.CreateStudent(t, e.pool, 1)
-		e.admit(t, roundID, waiter)
+		e.admit(t, waiter)
 		if got := e.send(t, http.MethodPost, waitlistURL, waiter, clubBody(clubID, seattest.NewKey(t))).status; got != http.StatusOK {
 			t.Fatalf("join %d", got)
 		}
-		seattest.ReleaseTicket(t, e.pool, waiter)
+		e.release(t, waiter)
 
 		cancelled := e.send(t, http.MethodPost, cancelURL, holder, keyBody(seattest.NewKey(t)))
 

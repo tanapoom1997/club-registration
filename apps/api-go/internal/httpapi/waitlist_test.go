@@ -1048,7 +1048,7 @@ func TestStudentWaitlist(t *testing.T) {
 		e.run(t, url+" accepts JSON only", func(t *testing.T) {
 			_, clubID, _ := e.fullClub(t, 1, 0, 0)
 			studentID := seattest.CreateStudent(t, e.pool, 1)
-			seattest.TakeTurnFor(t, e.pool, studentID, url)
+			seattest.TakeTurnFor(t, e.pool, studentID, url, e.queue)
 
 			response := e.raw(t, http.MethodPost, url, studentID, auth.RoleStudent,
 				"clubId="+strconv.Itoa(clubID)+"&idempotencyKey="+seattest.NewKey(t),

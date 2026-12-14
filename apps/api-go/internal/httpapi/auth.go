@@ -42,9 +42,12 @@ type api struct {
 	loginByAccount  *ratelimit.Limiter
 	passwordChanges *ratelimit.Limiter
 	studentWrites   *ratelimit.Limiter
+	queuePolls      *ratelimit.Limiter
+	queueWrites     *ratelimit.Limiter
 }
 
 func newAPI(opts Options) *api {
+	queuePolls, queueWrites := queueLimiters(opts.Now)
 	return &api{
 		db:              opts.DB,
 		hasher:          opts.Hasher,
@@ -55,6 +58,8 @@ func newAPI(opts Options) *api {
 		loginByAccount:  ratelimit.New(loginAttemptsPerAccount, loginAccountWindow, opts.Now),
 		passwordChanges: ratelimit.New(passwordChangesPerUser, passwordChangeWindow, opts.Now),
 		studentWrites:   ratelimit.New(writesPerStudent, studentWriteWindow, opts.Now),
+		queuePolls:      queuePolls,
+		queueWrites:     queueWrites,
 	}
 }
 

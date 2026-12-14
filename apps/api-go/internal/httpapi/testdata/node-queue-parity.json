@@ -1,0 +1,1516 @@
+{
+  "_comment": "Answers of the Node api (Fastify 5.12, fastify-type-provider-zod 7, Zod 4.6, Node 24, NODE_ENV=production, as club_app, default queue settings) to the cases of queue_parity_test.go, captured on 2026-12-14 from a throwaway Postgres seeded with queueParitySeed (fictional data). Helmet headers, Date, Keep-Alive and Connection: keep-alive are left out (closes says whether the connection closes); admittedUntil is \u003ctime\u003e and secondsLeft \u003cseconds\u003e.",
+  "cases": [
+    {
+      "name": "read no cookie",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read admin",
+      "status": 403,
+      "body": "{\"code\":\"forbidden\",\"message\":\"Not allowed\"}",
+      "headers": ["content-length: 44", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read admin with a query",
+      "status": 403,
+      "body": "{\"code\":\"forbidden\",\"message\":\"Not allowed\"}",
+      "headers": ["content-length: 44", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read must-change",
+      "status": 403,
+      "body": "{\"code\":\"password_change_required\",\"message\":\"Password must be changed first\"}",
+      "headers": ["content-length: 78", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read no profile",
+      "status": 403,
+      "body": "{\"code\":\"student_profile_missing\",\"message\":\"This student account has no grade or classroom yet; ask an admin to import it\"}",
+      "headers": ["content-length: 124", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join no cookie, bad body",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join admin, bad body",
+      "status": 403,
+      "body": "{\"code\":\"forbidden\",\"message\":\"Not allowed\"}",
+      "headers": ["content-length: 44", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "heartbeat must-change, bad body",
+      "status": 403,
+      "body": "{\"code\":\"password_change_required\",\"message\":\"Password must be changed first\"}",
+      "headers": ["content-length: 78", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "done admin",
+      "status": 403,
+      "body": "{\"code\":\"forbidden\",\"message\":\"Not allowed\"}",
+      "headers": ["content-length: 44", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join no profile",
+      "status": 403,
+      "body": "{\"code\":\"student_profile_missing\",\"message\":\"This student account has no grade or classroom yet; ask an admin to import it\"}",
+      "headers": ["content-length: 124", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "heartbeat no profile",
+      "status": 403,
+      "body": "{\"code\":\"student_profile_missing\",\"message\":\"This student account has no grade or classroom yet; ask an admin to import it\"}",
+      "headers": ["content-length: 124", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "done no profile",
+      "status": 403,
+      "body": "{\"code\":\"student_profile_missing\",\"message\":\"This student account has no grade or classroom yet; ask an admin to import it\"}",
+      "headers": ["content-length: 124", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read a1, no ticket",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "HEAD read a1",
+      "status": 200,
+      "body": "",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read without a round",
+      "status": 200,
+      "body": "{\"round\":null,\"ticket\":null}",
+      "headers": ["content-length: 28", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read upcoming",
+      "status": 200,
+      "body": "{\"round\":{\"id\":3,\"term\":\"qp-1\",\"grade\":3,\"opensAt\":\"2099-01-01T00:00:00.000Z\",\"closesAt\":\"2099-02-01T00:00:00.123Z\",\"status\":\"upcoming\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 167", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read closed with a live ticket",
+      "status": 200,
+      "body": "{\"round\":{\"id\":4,\"term\":\"qp-0\",\"grade\":4,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2000-02-01T00:00:00.000Z\",\"status\":\"closed\",\"hasQueue\":true},\"ticket\":{\"status\":\"admitted\",\"admittedUntil\":\"\u003ctime\u003e\",\"secondsLeft\":\u003cseconds\u003e}}",
+      "headers": ["content-length: 243", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read closed without a ticket",
+      "status": 200,
+      "body": "{\"round\":{\"id\":4,\"term\":\"qp-0\",\"grade\":4,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2000-02-01T00:00:00.000Z\",\"status\":\"closed\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 165", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read without a queue, ticket left",
+      "status": 200,
+      "body": "{\"round\":{\"id\":2,\"term\":\"qp-1\",\"grade\":2,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":false},\"ticket\":{\"status\":\"admitted\",\"admittedUntil\":\"\u003ctime\u003e\",\"secondsLeft\":\u003cseconds\u003e}}",
+      "headers": ["content-length: 242", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read without a queue, no ticket",
+      "status": 200,
+      "body": "{\"round\":{\"id\":2,\"term\":\"qp-1\",\"grade\":2,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":false},\"ticket\":null}",
+      "headers": ["content-length: 164", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read idle ticket",
+      "status": 200,
+      "body": "{\"round\":{\"id\":5,\"term\":\"qp-1\",\"grade\":6,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"expired\"}}",
+      "headers": ["content-length: 179", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read ticket past its TTL",
+      "status": 200,
+      "body": "{\"round\":{\"id\":5,\"term\":\"qp-1\",\"grade\":6,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"expired\"}}",
+      "headers": ["content-length: 179", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read waiting behind stale tickets",
+      "status": 200,
+      "body": "{\"round\":{\"id\":5,\"term\":\"qp-1\",\"grade\":6,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"waiting\",\"position\":1}}",
+      "headers": ["content-length: 192", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read query ?roundId=1",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read query ?",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read query ?\u0026",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read query ?=",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read query ?a",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read query ?studentId=4",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "POST read path",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Route not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "GET join path",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Route not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "PUT join path",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Route not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "POST join path with a slash",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Route not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join a1 (room: admitted)",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"admitted\",\"admittedUntil\":\"\u003ctime\u003e\",\"secondsLeft\":\u003cseconds\u003e}}",
+      "headers": ["content-length: 241", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join a1 again",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"admitted\",\"admittedUntil\":\"\u003ctime\u003e\",\"secondsLeft\":\u003cseconds\u003e}}",
+      "headers": ["content-length: 241", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join a2 (room: admitted)",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"admitted\",\"admittedUntil\":\"\u003ctime\u003e\",\"secondsLeft\":\u003cseconds\u003e}}",
+      "headers": ["content-length: 241", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join a3 (full: waiting 1)",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"waiting\",\"position\":1}}",
+      "headers": ["content-length: 192", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join a4 (full: waiting 2)",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"waiting\",\"position\":2}}",
+      "headers": ["content-length: 192", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join a3 again",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"waiting\",\"position\":1}}",
+      "headers": ["content-length: 192", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read a4 waiting",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"waiting\",\"position\":2}}",
+      "headers": ["content-length: 192", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read a1 admitted",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"admitted\",\"admittedUntil\":\"\u003ctime\u003e\",\"secondsLeft\":\u003cseconds\u003e}}",
+      "headers": ["content-length: 241", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join upcoming",
+      "status": 409,
+      "body": "{\"code\":\"round_not_open\",\"message\":\"Registration for this round is not open\"}",
+      "headers": ["content-length: 77", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join closed",
+      "status": 409,
+      "body": "{\"code\":\"round_not_open\",\"message\":\"Registration for this round is not open\"}",
+      "headers": ["content-length: 77", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join closed with a live ticket",
+      "status": 200,
+      "body": "{\"round\":{\"id\":4,\"term\":\"qp-0\",\"grade\":4,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2000-02-01T00:00:00.000Z\",\"status\":\"closed\",\"hasQueue\":true},\"ticket\":{\"status\":\"admitted\",\"admittedUntil\":\"\u003ctime\u003e\",\"secondsLeft\":\u003cseconds\u003e}}",
+      "headers": ["content-length: 243", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join without a round",
+      "status": 409,
+      "body": "{\"code\":\"round_not_open\",\"message\":\"Registration for this round is not open\"}",
+      "headers": ["content-length: 77", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join without a queue",
+      "status": 409,
+      "body": "{\"code\":\"queue_off\",\"message\":\"This round has no queue; choose clubs without queueing\"}",
+      "headers": ["content-length: 87", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join without a queue, ticket left",
+      "status": 409,
+      "body": "{\"code\":\"queue_off\",\"message\":\"This round has no queue; choose clubs without queueing\"}",
+      "headers": ["content-length: 87", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join path with a query",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"waiting\",\"position\":1}}",
+      "headers": ["content-length: 192", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "heartbeat a3 waiting",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"waiting\",\"position\":1}}",
+      "headers": ["content-length: 192", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "heartbeat a1 admitted",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"admitted\",\"admittedUntil\":\"\u003ctime\u003e\",\"secondsLeft\":\u003cseconds\u003e}}",
+      "headers": ["content-length: 241", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "heartbeat without a round",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "heartbeat without a queue",
+      "status": 409,
+      "body": "{\"code\":\"queue_off\",\"message\":\"This round has no queue; choose clubs without queueing\"}",
+      "headers": ["content-length: 87", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "heartbeat without a queue, ticket left",
+      "status": 409,
+      "body": "{\"code\":\"queue_off\",\"message\":\"This round has no queue; choose clubs without queueing\"}",
+      "headers": ["content-length: 87", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "heartbeat upcoming, no ticket",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "heartbeat closed with a live ticket",
+      "status": 200,
+      "body": "{\"round\":{\"id\":4,\"term\":\"qp-0\",\"grade\":4,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2000-02-01T00:00:00.000Z\",\"status\":\"closed\",\"hasQueue\":true},\"ticket\":{\"status\":\"admitted\",\"admittedUntil\":\"\u003ctime\u003e\",\"secondsLeft\":\u003cseconds\u003e}}",
+      "headers": ["content-length: 243", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "heartbeat closed without a ticket",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "heartbeat past its TTL",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "heartbeat idle",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read idle after the heartbeats",
+      "status": 200,
+      "body": "{\"round\":{\"id\":5,\"term\":\"qp-1\",\"grade\":6,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"expired\"}}",
+      "headers": ["content-length: 179", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "heartbeat behind (stale ones expire: admitted)",
+      "status": 200,
+      "body": "{\"round\":{\"id\":5,\"term\":\"qp-1\",\"grade\":6,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"admitted\",\"admittedUntil\":\"\u003ctime\u003e\",\"secondsLeft\":\u003cseconds\u003e}}",
+      "headers": ["content-length: 241", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read idle after the expiry",
+      "status": 200,
+      "body": "{\"round\":{\"id\":5,\"term\":\"qp-1\",\"grade\":6,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"expired\"}}",
+      "headers": ["content-length: 179", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read past its TTL after the expiry",
+      "status": 200,
+      "body": "{\"round\":{\"id\":5,\"term\":\"qp-1\",\"grade\":6,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"expired\"}}",
+      "headers": ["content-length: 179", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join idle again (back of the queue)",
+      "status": 200,
+      "body": "{\"round\":{\"id\":5,\"term\":\"qp-1\",\"grade\":6,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"admitted\",\"admittedUntil\":\"\u003ctime\u003e\",\"secondsLeft\":\u003cseconds\u003e}}",
+      "headers": ["content-length: 241", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "done a1 admitted",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"done\"}}",
+      "headers": ["content-length: 176", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "done a1 again",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"done\"}}",
+      "headers": ["content-length: 176", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read a1 done",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"done\"}}",
+      "headers": ["content-length: 176", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read a3 before its heartbeat",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"waiting\",\"position\":1}}",
+      "headers": ["content-length: 192", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "heartbeat a3 (the freed slot)",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"admitted\",\"admittedUntil\":\"\u003ctime\u003e\",\"secondsLeft\":\u003cseconds\u003e}}",
+      "headers": ["content-length: 241", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "read a4 moved up",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"waiting\",\"position\":1}}",
+      "headers": ["content-length: 192", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "done a4 waiting",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"done\"}}",
+      "headers": ["content-length: 176", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "done without a round",
+      "status": 200,
+      "body": "{\"round\":null,\"ticket\":null}",
+      "headers": ["content-length: 28", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "done upcoming, no ticket",
+      "status": 200,
+      "body": "{\"round\":{\"id\":3,\"term\":\"qp-1\",\"grade\":3,\"opensAt\":\"2099-01-01T00:00:00.000Z\",\"closesAt\":\"2099-02-01T00:00:00.123Z\",\"status\":\"upcoming\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 167", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "done closed with a live ticket",
+      "status": 200,
+      "body": "{\"round\":{\"id\":4,\"term\":\"qp-0\",\"grade\":4,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2000-02-01T00:00:00.000Z\",\"status\":\"closed\",\"hasQueue\":true},\"ticket\":{\"status\":\"done\"}}",
+      "headers": ["content-length: 178", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "done without a queue, ticket left",
+      "status": 200,
+      "body": "{\"round\":{\"id\":2,\"term\":\"qp-1\",\"grade\":2,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":false},\"ticket\":{\"status\":\"done\"}}",
+      "headers": ["content-length: 177", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "done without a queue, no ticket",
+      "status": 200,
+      "body": "{\"round\":{\"id\":2,\"term\":\"qp-1\",\"grade\":2,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":false},\"ticket\":null}",
+      "headers": ["content-length: 164", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join a1 after done (waiting)",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"waiting\",\"position\":1}}",
+      "headers": ["content-length: 192", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "heartbeat a4 after done",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/join studentId",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/join roundId",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/join position",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/join wrong-case key",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/join __proto__",
+      "status": 400,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": true
+    },
+    {
+      "name": "/api/student/queue/join array",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/join null",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/join string",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/join number",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/join broken JSON",
+      "status": 400,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": true
+    },
+    {
+      "name": "/api/student/queue/join JSON after JSON",
+      "status": 400,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": true
+    },
+    {
+      "name": "/api/student/queue/join no body",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/join text/plain",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/join form",
+      "status": 415,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/heartbeat studentId",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/heartbeat roundId",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/heartbeat position",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/heartbeat wrong-case key",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/heartbeat __proto__",
+      "status": 400,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": true
+    },
+    {
+      "name": "/api/student/queue/heartbeat array",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/heartbeat null",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/heartbeat string",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/heartbeat number",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/heartbeat broken JSON",
+      "status": 400,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": true
+    },
+    {
+      "name": "/api/student/queue/heartbeat JSON after JSON",
+      "status": 400,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": true
+    },
+    {
+      "name": "/api/student/queue/heartbeat no body",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/heartbeat text/plain",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/heartbeat form",
+      "status": 415,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/done studentId",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/done roundId",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/done position",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/done wrong-case key",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/done __proto__",
+      "status": 400,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": true
+    },
+    {
+      "name": "/api/student/queue/done array",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/done null",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/done string",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/done number",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/done broken JSON",
+      "status": 400,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": true
+    },
+    {
+      "name": "/api/student/queue/done JSON after JSON",
+      "status": 400,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": true
+    },
+    {
+      "name": "/api/student/queue/done no body",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/done text/plain",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "/api/student/queue/done form",
+      "status": 415,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join JSON with charset",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"waiting\",\"position\":2}}",
+      "headers": ["content-length: 192", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "heartbeat JSON with a BOM",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"waiting\",\"position\":2}}",
+      "headers": ["content-length: 192", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "done whitespace around",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"done\"}}",
+      "headers": ["content-length: 176", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 1",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 1",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 2",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 2",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 3",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 3",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 4",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 4",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 5",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 5",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 6",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 6",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 7",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 7",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 8",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 8",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 9",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 9",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 10",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 10",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 11",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 11",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 12",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 12",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 13",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 13",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 14",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 14",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 15",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 15",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 16",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 16",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 17",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 17",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 18",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 18",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 19",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 19",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 20",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 20",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 21",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 21",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 22",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 22",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 23",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 23",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 24",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 24",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 25",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 25",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 26",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 26",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 27",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 27",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 28",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 28",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 29",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 29",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls read 30",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":null}",
+      "headers": ["content-length: 163", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 30",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls heartbeat 61",
+      "status": 429,
+      "body": "{\"code\":\"rate_limited\",\"message\":\"Too many requests, try again later\"}",
+      "headers": [
+        "content-length: 70",
+        "content-type: application/json; charset=utf-8",
+        "retry-after: 60"
+      ],
+      "closes": false
+    },
+    {
+      "name": "polls read 62",
+      "status": 429,
+      "body": "{\"code\":\"rate_limited\",\"message\":\"Too many requests, try again later\"}",
+      "headers": [
+        "content-length: 70",
+        "content-type: application/json; charset=utf-8",
+        "retry-after: 60"
+      ],
+      "closes": false
+    },
+    {
+      "name": "polls HEAD 63",
+      "status": 429,
+      "body": "",
+      "headers": [
+        "content-length: 70",
+        "content-type: application/json; charset=utf-8",
+        "retry-after: 60"
+      ],
+      "closes": false
+    },
+    {
+      "name": "polls join (writes budget)",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"waiting\",\"position\":2}}",
+      "headers": ["content-length: 192", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "polls done (writes budget)",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"done\"}}",
+      "headers": ["content-length: 176", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "writes join 1",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"waiting\",\"position\":2}}",
+      "headers": ["content-length: 192", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "writes done 1",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"done\"}}",
+      "headers": ["content-length: 176", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "writes join 2",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"waiting\",\"position\":2}}",
+      "headers": ["content-length: 192", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "writes done 2",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"done\"}}",
+      "headers": ["content-length: 176", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "writes join 3",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"waiting\",\"position\":2}}",
+      "headers": ["content-length: 192", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "writes done 3",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"done\"}}",
+      "headers": ["content-length: 176", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "writes join 4",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"waiting\",\"position\":2}}",
+      "headers": ["content-length: 192", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "writes done 4",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"done\"}}",
+      "headers": ["content-length: 176", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "writes join 5",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"waiting\",\"position\":2}}",
+      "headers": ["content-length: 192", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "writes done 5",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"done\"}}",
+      "headers": ["content-length: 176", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "writes join 6",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"waiting\",\"position\":2}}",
+      "headers": ["content-length: 192", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "writes done 6",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"done\"}}",
+      "headers": ["content-length: 176", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "writes join 7",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"waiting\",\"position\":2}}",
+      "headers": ["content-length: 192", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "writes done 7",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"done\"}}",
+      "headers": ["content-length: 176", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "writes join 8",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"waiting\",\"position\":2}}",
+      "headers": ["content-length: 192", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "writes done 8",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"done\"}}",
+      "headers": ["content-length: 176", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "writes join 9",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"waiting\",\"position\":2}}",
+      "headers": ["content-length: 192", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "writes done 9",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"done\"}}",
+      "headers": ["content-length: 176", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "writes join 10",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"waiting\",\"position\":2}}",
+      "headers": ["content-length: 192", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "writes done 10",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"done\"}}",
+      "headers": ["content-length: 176", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "writes join 21",
+      "status": 429,
+      "body": "{\"code\":\"rate_limited\",\"message\":\"Too many requests, try again later\"}",
+      "headers": [
+        "content-length: 70",
+        "content-type: application/json; charset=utf-8",
+        "retry-after: 60"
+      ],
+      "closes": false
+    },
+    {
+      "name": "writes done 22",
+      "status": 429,
+      "body": "{\"code\":\"rate_limited\",\"message\":\"Too many requests, try again later\"}",
+      "headers": [
+        "content-length: 70",
+        "content-type: application/json; charset=utf-8",
+        "retry-after: 60"
+      ],
+      "closes": false
+    },
+    {
+      "name": "writes invalid body",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "writes heartbeat (polls budget)",
+      "status": 409,
+      "body": "{\"code\":\"not_in_queue\",\"message\":\"You have no live queue ticket in this round; join the queue again\"}",
+      "headers": ["content-length: 101", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "writes read (polls budget)",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"done\"}}",
+      "headers": ["content-length: 176", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "another student keeps their budget",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"qp-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"ticket\":{\"status\":\"admitted\",\"admittedUntil\":\"\u003ctime\u003e\",\"secondsLeft\":\u003cseconds\u003e}}",
+      "headers": ["content-length: 241", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    }
+  ]
+}

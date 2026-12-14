@@ -31,10 +31,10 @@ import (
 // waited for, so they contend for the pool, the round advisory lock and the club row exactly as
 // concurrent HTTP requests would. All of it runs under -race.
 //
-// Where the Node file calls later steps of the rewrite, the same writes are made directly: a
-// release of the queue turn is the done status (G4), an admin's round edit of max_active is
-// import lock → round lock → UPDATE → promote (G5's updateRound takes these steps), and an admin's
-// club edit is round lock → UPDATE capacity → promote (G5's updateClub).
+// Where the Node file calls later steps of the rewrite, the same writes are made directly: an
+// admin's round edit of max_active is import lock → round lock → UPDATE → promote (G5's
+// updateRound takes these steps), and an admin's club edit is round lock → UPDATE capacity →
+// promote (G5's updateClub).
 
 // concurrencyQueue: tickets are admitted before each race and must outlast it: this file tests
 // the round lock, not ticket expiry, so a race slowed down by -race must not idle them out.
@@ -397,12 +397,8 @@ func TestRegistrationUnderConcurrency(t *testing.T) {
 		codes := all(len(students), func(i int) string {
 			pair := all(2, func(j int) seatAnswer {
 				if j == 0 {
-					// The queue's done (G4): the ticket ends, which is all a gate read can see.
-					if _, err := e.pool.Exec(context.Background(), `UPDATE queue_tickets SET status = 'done'
-             WHERE student_id = $1 AND status IN ('waiting', 'admitted')`, students[i]); err != nil {
-						return seatAnswer{body: err.Error()}
-					}
-					return seatAnswer{status: http.StatusOK}
+					// The queue's done: the ticket ends, which is all a gate read can see.
+					return e.queuePost(t, doneURL, students[i])
 				}
 				return e.send(t, http.MethodPost, registrationURL, students[i], clubBody(clubID, seattest.NewKey(t)))
 			})

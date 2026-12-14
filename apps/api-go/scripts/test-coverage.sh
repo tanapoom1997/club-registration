@@ -11,7 +11,7 @@ cd "$(dirname "$0")/.."
 
 # The last measured total, rounded down: CI fails if a change lowers coverage. Raise it when tests
 # are added; never lower it to pass.
-readonly MIN_COVERAGE=94
+readonly MIN_COVERAGE=95
 
 mkdir -p coverage
 packages="$(go list ./... | grep -Ev '/internal/(pgtest|seattest)$' | paste -sd, -)"
