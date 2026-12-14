@@ -619,7 +619,7 @@ func TestStudentRegisterAndCancel(t *testing.T) {
 
 	e.run(t, "accepts JSON only", func(t *testing.T) {
 		_, clubID, studentID := e.openSetup(t, 30)
-		seattest.TakeTurnFor(t, e.pool, studentID, registrationURL)
+		seattest.TakeTurnFor(t, e.pool, studentID, registrationURL, e.queue)
 
 		response := e.raw(t, http.MethodPost, registrationURL, studentID, auth.RoleStudent,
 			"clubId="+strconv.Itoa(clubID)+"&idempotencyKey="+seattest.NewKey(t), "application/x-www-form-urlencoded")

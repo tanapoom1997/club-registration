@@ -544,7 +544,7 @@ func TestStudentChangeOfClub(t *testing.T) {
 
 	e.run(t, "accepts JSON only", func(t *testing.T) {
 		_, fromClub, toClub, studentID := e.changeSetup(t, 30, 30)
-		seattest.TakeTurnFor(t, e.pool, studentID, registrationURL)
+		seattest.TakeTurnFor(t, e.pool, studentID, registrationURL, e.queue)
 
 		response := e.raw(t, http.MethodPut, registrationURL, studentID, auth.RoleStudent,
 			"clubId="+strconv.Itoa(toClub)+"&idempotencyKey="+seattest.NewKey(t), "application/x-www-form-urlencoded")

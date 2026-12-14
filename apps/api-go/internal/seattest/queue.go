@@ -2,23 +2,23 @@ package seattest
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/jackc/pgx/v5"
 
+	"github.com/tanapoom1997/club-registration/apps/api-go/internal/apperr"
 	"github.com/tanapoom1997/club-registration/apps/api-go/internal/config"
 	"github.com/tanapoom1997/club-registration/apps/api-go/internal/db"
 	"github.com/tanapoom1997/club-registration/apps/api-go/internal/queue"
-	"github.com/tanapoom1997/club-registration/apps/api-go/internal/roundlock"
-	"github.com/tanapoom1997/club-registration/apps/api-go/internal/seat"
 )
 
-// Queue tickets for the seat tests (apps/api/test/support/queue.ts). The queue's own endpoints
-// come in G4, so where the Node tests join, release or expire through the queue service these
-// write the same rows with SQL: an admission writes status admitted with admitted_at and
-// last_seen_at by the DB clock, done and expiry only move status.
+// Queue tickets for the tests (apps/api/test/support/queue.ts). A turn is taken through the real
+// queue service (TakeTurn), as in Node. The rest writes rows with SQL where the
+// Node helpers do too (AdmitDirectly, RewindTickets), or where a test stages tickets apart from
+// the queue's own writes (AddWaitingTicket): an admission writes status admitted with
+// admitted_at and last_seen_at by the DB clock, a join a waiting ticket.
 
 // SetMaxActive sets the round's max_active; nil = the round has no queue (Q4).
 func SetMaxActive(t testing.TB, q db.Querier, roundID int, maxActive *int) {
@@ -49,21 +49,6 @@ func AddWaitingTicket(t testing.TB, q db.Querier, roundID, studentID int) {
      VALUES ($1, $2, 'waiting', clock_timestamp(), statement_timestamp())`, roundID, studentID)
 }
 
-// ReleaseTicket ends the student's live tickets as done, which is what the queue's done writes.
-func ReleaseTicket(t testing.TB, q db.Querier, studentID int) {
-	t.Helper()
-	exec(t, q, `UPDATE queue_tickets SET status = 'done'
-     WHERE student_id = $1 AND status IN ('waiting', 'admitted')`, studentID)
-}
-
-// ExpireTicket marks the student's live tickets expired, as a later queue write's expiry does to
-// a ticket past its time.
-func ExpireTicket(t testing.TB, q db.Querier, studentID int) {
-	t.Helper()
-	exec(t, q, `UPDATE queue_tickets SET status = 'expired'
-     WHERE student_id = $1 AND status IN ('waiting', 'admitted')`, studentID)
-}
-
 // RewindTickets moves the live tickets of these students back in time, as if their last
 // heartbeat or their admission happened that many seconds earlier: the queue decides by the DB
 // clock, so tests rewind the rows instead of waiting a minute. As the owner (ownerURL), with
@@ -86,63 +71,27 @@ func RewindTickets(t testing.TB, ownerURL string, studentIDs []int, lastSeenSeco
 }
 
 // TakeTurn lets the student into their turn in the round they are shown, as the web page does
-// before it offers the clubs: an admitted ticket, unless the student already has a live one. A
-// round that is not open, or has no queue (max_active NULL), or a student without a profile,
-// gets nothing, and the request under test then answers for itself, as it would on the page.
-// A ticket left live but past its time is marked expired first, as the queue's own expiry would.
+// before it offers the clubs: a join through the real queue service (queue.Join, in a transaction
+// of its own, as the join endpoint runs it). A round that is not open, or has no queue
+// (max_active NULL), or a student without a profile, gets nothing, and the request under test
+// then answers for itself, as it would on the page. A ticket left waiting fails the test, so a
+// test never silently writes without its turn (raise max_active, or use AdmitDirectly).
 func TakeTurn(t testing.TB, pool *db.Pool, studentID int, settings config.Queue) {
 	t.Helper()
-	ctx := context.Background()
-	var grade int
-	if err := pool.QueryRow(ctx, "SELECT grade FROM student_profiles WHERE user_id = $1",
-		studentID).Scan(&grade); err != nil {
-		return // no profile: student_profile_missing answers
-	}
-	now, err := db.Now(ctx, pool)
-	if err != nil {
-		t.Error(err)
-		return
-	}
-	round, err := seat.SelectStudentRound(ctx, pool, grade, now)
-	if err != nil {
-		t.Error(err)
-		return
-	}
-	if round == nil || round.Status != seat.Open || !round.HasQueue {
-		return
-	}
-	idle, ttl := int(settings.IdleTimeout/time.Second), int(settings.AdmissionTTL/time.Second)
-	// Under the round's queue lock, as a join takes it, so turns taken at once for one student
-	// (a test's concurrent requests) end with one live ticket.
-	err = db.WithTx(ctx, pool, func(tx pgx.Tx) error {
-		if err := roundlock.Queue(ctx, tx, round.ID); err != nil {
-			return err
-		}
-		if _, err := tx.Exec(ctx, `UPDATE queue_tickets t SET status = 'expired'
-       WHERE t.round_id = $1 AND t.student_id = $2 AND t.status IN ('waiting', 'admitted')
-         AND NOT (`+queue.LiveTicket("t", "$3", "$4")+`)`, round.ID, studentID, idle, ttl); err != nil {
-			return err
-		}
-		var live bool
-		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM queue_tickets
-       WHERE round_id = $1 AND student_id = $2 AND status = 'admitted')`, round.ID, studentID).
-			Scan(&live); err != nil || live {
-			return err
-		}
-		if _, err := tx.Exec(ctx, `UPDATE rounds SET max_active = GREATEST(max_active, 1 + (
-         SELECT count(*)::int FROM queue_tickets WHERE round_id = $1 AND status = 'admitted'
-       ))
-       WHERE id = $1 AND max_active IS NOT NULL`, round.ID); err != nil {
-			return err
-		}
-		_, err := tx.Exec(ctx, `INSERT INTO queue_tickets
-         (round_id, student_id, status, created_at, last_seen_at, admitted_at)
-       VALUES ($1, $2, 'admitted', clock_timestamp(), statement_timestamp(), statement_timestamp())`,
-			round.ID, studentID)
+	var res queue.Result
+	err := db.WithTx(context.Background(), pool, func(tx pgx.Tx) error {
+		var err error
+		res, err = queue.Join(context.Background(), tx, studentID, settings)
 		return err
 	})
-	if err != nil {
+	var appErr *apperr.Error
+	switch {
+	case errors.As(err, &appErr) && (appErr.Code == apperr.RoundNotOpen ||
+		appErr.Code == apperr.StudentProfileMissing || appErr.Code == apperr.QueueOff):
+	case err != nil:
 		t.Errorf("take the turn of student %d: %v", studentID, err)
+	case res.Response.Ticket == nil || res.Response.Ticket.Status != queue.Admitted:
+		t.Errorf("student %d is still waiting in round %d", studentID, *res.RoundID)
 	}
 }
 
@@ -155,12 +104,12 @@ var gatedPaths = map[string]bool{
 }
 
 // TakeTurnFor is TakeTurn before a request to a gated path, as the page would have; nothing for
-// other paths.
-func TakeTurnFor(t testing.TB, pool *db.Pool, studentID int, url string) {
+// other paths. settings are the app's: the join expires the round's stale tickets by them.
+func TakeTurnFor(t testing.TB, pool *db.Pool, studentID int, url string, settings config.Queue) {
 	t.Helper()
 	path, _, _ := strings.Cut(url, "?")
 	if gatedPaths[path] {
-		TakeTurn(t, pool, studentID, config.DefaultQueue)
+		TakeTurn(t, pool, studentID, settings)
 	}
 }
 

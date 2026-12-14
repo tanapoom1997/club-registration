@@ -43,8 +43,9 @@ type Options struct {
 	Hasher *auth.Hasher
 	// Now is the clock of sessions and rate limits; nil means time.Now. Tests move it.
 	Now func() time.Time
-	// Queue is the queue's timeouts, which the queue gate of the student routes reads; the zero
-	// value means config.DefaultQueue (a zero idle timeout would expire every ticket at once).
+	// Queue is the queue's timeouts, which the queue routes and the queue gate of the student
+	// routes read; the zero value means config.DefaultQueue (a zero idle timeout would expire
+	// every ticket at once).
 	Queue config.Queue
 }
 
@@ -67,6 +68,7 @@ func newHandler(opts Options, extra func(*router, *api)) http.Handler {
 	rt.handle(http.MethodGet, "/api/health", health(opts.DB))
 	a.authRoutes(rt)
 	a.studentRoutes(rt)
+	a.studentQueueRoutes(rt)
 	if extra != nil {
 		extra(rt, a)
 	}

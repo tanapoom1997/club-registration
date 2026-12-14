@@ -41,8 +41,11 @@ type seatEnv struct {
 	secret string
 	queue  config.Queue
 	app    *testApp
-	// queueChecks: the case also ends with the queue invariants (queue-gate, concurrency).
+	// queueChecks: the case also ends with the queue invariants (queue-gate, the queue's own).
 	queueChecks bool
+	// lowered: rounds whose max_active the case lowers under the admitted count on purpose, left
+	// out of the queue invariants' max_active check (reset before each case).
+	lowered []int
 }
 
 func newSeatEnv(t *testing.T) *seatEnv {
@@ -67,6 +70,7 @@ func (e *seatEnv) run(t *testing.T, name string, fn func(t *testing.T)) {
 	t.Helper()
 	t.Run(name, func(t *testing.T) {
 		e.pg.TruncateAsOwner(t, "rounds")
+		e.lowered = nil
 		e.app = newAppWith(t, Options{DB: e.pool, JWTSecret: e.secret, Queue: e.queue}, nil)
 		fn(t)
 		if t.Failed() {
@@ -76,7 +80,7 @@ func (e *seatEnv) run(t *testing.T, name string, fn func(t *testing.T)) {
 			t.Errorf("registration invariants broken:\n%s", strings.Join(v, "\n"))
 		}
 		if e.queueChecks {
-			if v := seattest.QueueInvariantViolations(t, e.pool, nil); len(v) > 0 {
+			if v := seattest.QueueInvariantViolations(t, e.pool, e.lowered); len(v) > 0 {
 				t.Errorf("queue invariants broken:\n%s", strings.Join(v, "\n"))
 			}
 		}
@@ -147,7 +151,7 @@ func (e *seatEnv) send(t testing.TB, method, url string, studentID int, payload 
 // sendInTurn takes the student's queue turn first for a gated path, as the web page would have.
 func (e *seatEnv) sendInTurn(t testing.TB, method, url string, studentID int, payload any) seatAnswer {
 	t.Helper()
-	seattest.TakeTurnFor(t, e.pool, studentID, url)
+	seattest.TakeTurnFor(t, e.pool, studentID, url, e.queue)
 	return e.send(t, method, url, studentID, payload)
 }
 
