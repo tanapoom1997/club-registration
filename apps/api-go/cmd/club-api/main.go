@@ -154,6 +154,7 @@ func serve(ctx context.Context, cfg config.Config, stdout io.Writer) error {
 		TrustProxy: cfg.TrustProxy,
 		JWTSecret:  cfg.JWTSecret,
 		Hasher:     auth.NewDefaultHasher(),
+		Queue:      cfg.Queue,
 	}), log)
 
 	served := make(chan error, 1)

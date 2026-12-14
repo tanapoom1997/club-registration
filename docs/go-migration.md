@@ -1,6 +1,6 @@
 # แผนย้าย api เป็น Go
 
-**สถานะ:** G0 ผ่านแล้ว (2026-12-04) G1 ทำแล้ว (2026-12-05 ดู [ผล G1](#ผล-g1)) G2 ทำแล้ว (2026-12-09 ดู [ผล G2](#ผล-g2)) ต่อไป G3 (ตัดสินใจย้ายเมื่อ 2026-12-04) เอกสารนี้เป็นแผน ไม่ใช่สเปกของระบบ จนกว่าจะถึง PR สุดท้าย (G9) README และ CLAUDE.md ยังอธิบายระบบ Node ที่ใช้อยู่จริง
+**สถานะ:** G0 ผ่านแล้ว (2026-12-04) G1 ทำแล้ว (2026-12-05 ดู [ผล G1](#ผล-g1)) G2 ทำแล้ว (2026-12-09 ดู [ผล G2](#ผล-g2)) G3 ทำแล้ว (2026-12-14 ดู [ผล G3](#ผล-g3)) ต่อไป G4 (ตัดสินใจย้ายเมื่อ 2026-12-04) เอกสารนี้เป็นแผน ไม่ใช่สเปกของระบบ จนกว่าจะถึง PR สุดท้าย (G9) README และ CLAUDE.md ยังอธิบายระบบ Node ที่ใช้อยู่จริง
 
 ## เหตุผลและขอบเขต
 
@@ -203,17 +203,41 @@
 
 หัวใจของระบบ ทำก่อน endpoint ของ admin เพราะการแก้ชุมนุม แก้รอบ และ import ล้วนเรียก promote engine เทสต์ในขั้นนี้เตรียมรอบและชุมนุมด้วย SQL โดยตรง
 
-- **สเปก:** `services/round-lock.ts` (อ่านคอมเมนต์เรื่องลำดับ lock ทั้งหมดก่อนเริ่ม), `seats.ts`, `registrations.ts`, `waitlist.ts`, `waitlist-promote.ts`, `student-round.ts`, `clubs.ts`, `rounds.ts`, `routes/student.ts`
+- **สเปก:** `services/round-lock.ts` (อ่านคอมเมนต์เรื่องลำดับ lock ทั้งหมดก่อนเริ่ม), `seats.ts`, `registrations.ts`, `waitlist.ts`, `waitlist-promote.ts`, `student-round.ts`, `clubs.ts`, `rounds.ts`, `routes/student.ts` และจาก `queue.ts` เฉพาะ `requireAdmittedTicket` กับ `liveTicket`
 - **ทำ:** ทุก write transaction ในรอบเริ่มด้วย `pg_advisory_xact_lock(round_id)` ก่อนอ่านสิ่งที่ใช้ตัดสินผล (กฎข้อ 3), `UPDATE ... WHERE registered < capacity`, idempotency key และ `registration_events` (กฎข้อ 7), promote engine ที่ไม่ล็อกเองและต้องถูกเรียกใน transaction ที่ถือ lock ของรอบอยู่แล้ว, `adminChange` ในคำตอบของนักเรียน ทุก transaction ต้อง COMMIT หรือ ROLLBACK และคืน connection เสมอ
-- **ประตูคิว:** ในขั้นนี้รองรับเฉพาะรอบที่ไม่มีคิว (`max_active` = NULL) ซึ่งปล่อยทุกคนผ่าน ส่วนรอบที่มีคิวทำใน G4
-- **เทสต์ที่ย้าย:** `student`, `student-registration`, `registration-concurrency` (500 request แย่งที่นั่งเดียว), `registration-change`, `waitlist` และ invariant check ทั้งหมด พร้อม helper `test/support/lock-waiter.ts`, `registration.ts`, `timing.ts`
+- **ประตูคิว (เปลี่ยนจากแผนเดิม):** ย้าย `requireAdmittedTicket` มาทำในขั้นนี้เลย เพราะเป็นแค่การอ่านธรรมดาในเส้นทางเขียนที่นั่ง (ไม่ถือ queue lock) ถ้ารอไว้ G4 Go จะปล่อยนักเรียนข้ามคิวในรอบที่มีคิวได้ ระหว่างนี้ ส่วน endpoint ของคิวเอง (join/heartbeat/done/GET และ `lockQueue` ของการเขียนคิว) ยังอยู่ใน G4 เทสต์ของ G3 สร้าง ticket ด้วย SQL แทน
+- **เทสต์ที่ย้าย:** `student`, `student-registration`, `registration-concurrency` (500 request แย่งที่นั่งเดียว), `registration-change`, `waitlist`, `queue-gate` และ invariant check ทั้งหมด พร้อม helper `test/support/lock-waiter.ts`, `registration.ts`, `queue.ts` (ส่วนที่เทสต์เหล่านี้ใช้)
 - **เสร็จเมื่อ:** concurrency test และ invariant check ผ่าน (ไม่เกิน capacity, ไม่ลงซ้ำ, `clubs.registered` ตรงกับจำนวนแถวจริง)
+
+#### ผล G3
+
+**ทำแล้ว (2026-12-14)** ไม่มี dependency ใหม่ (D6)
+
+- **package:** `internal/roundlock` (advisory lock ทุกตัวและลำดับของมัน แทน `round-lock.ts` คอมเมนต์เรื่อง deadlock ยกมาครบ), `internal/seat` (ลง/ยกเลิก/เปลี่ยน/เข้า-ออก waitlist, promote engine, สิ่งที่นักเรียนอ่าน), `internal/queue` (มีแค่ประตูคิว `RequireAdmittedTicket` และ `LiveTicket`), `internal/jstime` (เวลาแบบ `toISOString()`), route ของนักเรียนใน `internal/httpapi/student.go` และ `internal/seattest` (fixture กับ invariant SQL ของเทสต์ ไม่นับ coverage เหมือน `pgtest`)
+- **`roundlock.Held` เป็นหลักฐานว่าถือ lock อยู่:** มีแค่ `Round`, `RoundOfClub` และ `RoundsForImport` ที่สร้าง `Held` ได้ และ `seat.Promote` รับ `Held` ของรอบนั้น promote จึงไม่ล็อกเองและเรียกโดยไม่ถือ lock ไม่ได้ตั้งแต่ตอน compile (G5 และ G7 ได้ `Held` จากการล็อกของตัวเอง) key ของ lock ตรงกับ Node ทุกตัว (round = bigint, import = `(1, 1)`, คิว = `(2, round_id)`) มีเทสต์ว่าสาม key space ไม่ชนกัน และ `RoundsForImport` ล็อกรอบของภาคเรียนกับรอบที่ยังไม่ปิดของภาคเรียนอื่นเรียง id จากน้อยไปมาก
+- **ประตูคิวไม่ import `seat`:** `seat.AdmissionGate` เป็น func type ส่วน `queue.RequireAdmittedTicket` คืน func ที่ signature เดียวกัน และ `httpapi` เป็นคนประกอบ เพราะการเขียนของคิวใน G4 ต้องใช้ `seat.SelectStudentRound` ถ้า `seat` import `queue` จะวนกัน
+- **ตัวเลข id ใน body:** `clubId` อ่านเป็น `json.RawMessage` แล้วแปลงด้วย `strconv.ParseFloat` แบบ double ของ `JSON.parse` จึงรับ `1.0`, `1e0`, `1.0000000000000001` (เท่ากับ 1) และปฏิเสธ `1.5`, `-0`, `0`, `2147483648`, `1e400`, `"1"`, `null`, `true`, `[1]` ตรงกับ Zod ทุกตัว (อยู่ใน capture) key ที่หายไปหรือเป็น `null` ไม่ผ่าน
+- **เวลา:** `jstime.Time` ตัด (ไม่ปัด) เป็นมิลลิวินาทีแบบที่ node-postgres อ่าน `timestamptz` เป็น `Date` (ลองทุก fraction 6 หลักแล้ว `1000 * parseFloat` ของ JS ไม่เพี้ยนสักค่า) และ `now` ของการเลือกรอบก็ตัดเป็นมิลลิวินาทีก่อนส่งเป็น `$2` และก่อนคิด status เหมือน `Date` ที่ Node ส่ง ขอบหน้าต่างจึงตัดสินเหมือนกัน
+- **query ของ GET:** มี parameter เมื่อมีชิ้นที่ไม่ว่างระหว่าง `&` ตาม fast-querystring (`?`, `?&` ผ่าน แต่ `?=`, `?a` ได้ 400) guard มาก่อนเสมอ (admin ส่ง `?grade=1` ได้ 403 ไม่ใช่ 400)
+- **`Options`:** `DB` เปลี่ยนเป็น `*db.Pool` (route ต้องเปิด transaction เอง จึงลบ interface `Database`) และเพิ่ม `Queue` (ค่าศูนย์ = `config.DefaultQueue`) ที่ `serve` ส่ง `cfg.Queue` ให้ การเขียนทั้งห้า route ใช้งบเดียวกัน 30 ครั้งต่อนาทีต่อนักเรียน (`ratelimit` ตัวเดิม) นับหลัง guard และ validate ส่วน log ใช้ key เดียวกับ pino (`studentId`, `roundId`, `clubId` เป็น `null` ได้, `fromClubId` เมื่อมี, `outcome`, `promoted`, `promotions`) และ `student ... refused` เฉพาะ error ธุรกิจ
+- **เทสต์ที่ย้าย (ทีละเคส):** `student_test.go`, `student_registration_test.go`, `registration_change_test.go`, `waitlist_test.go`, `queue_gate_test.go`, `registration_concurrency_test.go` (21 เคสเท่าไฟล์ของ Node รวม 500 คนแย่ง 30 ที่นั่ง, 500 คนลงหรือเข้ารายชื่อรอ 970 request, ประตูคิวในการแข่ง, admin สลับคิวเปิด/ปิดระหว่างแข่ง, การเปลี่ยนชุมนุมแข่งกัน, promote 10 จาก 50 คน) ทุกเคสจบด้วย invariant 16 ข้อที่ยก SQL มาจาก `registration.ts` ทั้งชุด (และ invariant ของคิว 5 ข้อในไฟล์ที่ Node ตรวจ) ทุกตัวรันด้วย `-race`
+- **ของที่ยังไม่มีในขั้นนี้ เทสต์ทำแทนด้วย SQL:** การเข้าคิว (`takeTurn`, `admitStudents`) เป็นการเขียน ticket admitted ใต้ `roundlock.Queue` จริง, การปล่อยคิว (done) การหมดอายุ และการย้อนเวลา ticket เป็น UPDATE ตรงๆ (ย้อนเวลาทำเป็นเจ้าของ DB แบบ Node), การแก้รอบของ admin เป็น import lock → round lock → UPDATE `max_active` → promote และการแก้จำนวนรับเป็น round lock ของชุมนุม → UPDATE → promote (ขั้นตอนเดียวกับ `updateRound`/`updateClub` ซึ่งมาใน G5) เทสต์ที่เรียก `promoteWaitlist` ตรงๆ ใน Node (ไม่ถือ lock) ฝั่ง Go ต้องล็อกรอบก่อนเพราะ `Held` ส่วนเคส "admin จัดนักเรียนที่ไม่มี ticket" ของ `queue-gate` รอ G6 `timing.ts` ไม่มีเทสต์ใน G3 ใช้ (G2 ย้ายแล้ว)
+- **Go เพิ่ม:** เทสต์ของ `roundlock`, เทสต์ที่ทำให้ทีละ statement ของทุกการเขียนและการอ่านล้ม (นับ statement จากการรันจริงก่อน แล้วให้ statement ที่ n ล้มทีละตัว ต้องได้ error กลับทุกครั้งและข้อมูลไม่เปลี่ยน statement อื่นรันบน Postgres จริง), เทสต์ของ `jstime` และ HEAD/query ว่าง
+- **วิธีเทียบ:** ยิง 199 request ไปที่ api ของ Node จริง (`NODE_ENV=production`, ต่อด้วย `club_app`, Postgres ชั่วคราว ข้อมูลสมมติชุด `studentParitySeed`) ครอบคลุมทุก error code ที่ route ของนักเรียนตอบได้, replay และ key ซ้ำ, รอบ upcoming/closed/ไม่มีรอบ, ประตูคิวในรอบที่มี `max_active`, `adminChange` ทั้งสี่แบบ, validation (field เกิน, key ผิดตัวพิมพ์, `1.0` ฯลฯ) และ rate limit แล้วจดลง `internal/httpapi/testdata/node-student-parity.json` `TestStudentRoutesAnswerAsNode` ยิงลำดับเดียวกันไปที่ Go บนฐานที่ seed เหมือนกัน ต้องได้ status, body (รวมลำดับ key), header ที่ route ตั้ง และการปิด connection ตรงกันทุกไบต์ เวลาที่ request เขียน (`registeredAt`, `joinedAt`, `at`) แทนด้วย `<time>` หลังตรวจว่ารูปแบบตรง `toISOString()` แล้ว ส่วน `connection: keep-alive` ที่ Node ใส่ตัดออกทั้งสองฝั่ง **เก็บ capture ใหม่:** วางไฟล์ `_test.go` ชั่วคราวใน `internal/httpapi` ที่เรียก `pgtest.StartMigrated` → `seedStudentParity` → `startNodeAPI` → `runStudentParity` แล้วเขียนผลเป็น JSON (key ตัวเล็ก ตัด `connection: keep-alive`) ทับ `testdata/node-student-parity.json` รันด้วย Node 24 ใน PATH แล้วลบไฟล์นั้น (ไม่ commit)
+- **interop:** `TestSeatsAcrossTheNodeAndGoApis` รัน server ของ Node จริงคู่กับ Go บนฐานเดียวกัน: ที่นั่งที่ลงผ่าน Node อ่าน replay และยกเลิกผ่าน Go ได้ (และกลับกัน), รายชื่อรอที่เข้าผ่าน Go ถูก promote โดยการยกเลิกผ่าน Node, register ของ Node รอ round lock ที่ `roundlock.Round` ของ Go ถือ และ 300 คนแย่ง 30 ที่โดยแบ่งครึ่งไป Node ครึ่งไป Go ได้ 30 พอดี invariant ผ่าน (ข้ามเมื่อไม่มี Node 24 ยกเว้นใน CI เหมือน G2)
+- **ตัวเลขจากเครื่อง dev (ไม่ใช่ load test):** 500 request ลงพร้อมกันได้ราว 0.7 วินาที และ 970 request ของ 500 คนที่ลงหรือเข้ารายชื่อรอราว 1.2 วินาที ทั้งคู่ใน `-race` pool 20 connection เทียบกับเครื่องจริงไม่ได้
+- coverage รวม 94.9% ยกพื้นเป็น 94%
+
+ต่างจาก Node โดยตั้งใจหรือเลี่ยงไม่ได้ (ยังไม่แก้ฝั่ง Node):
+
+- request ที่ client ตัดไปกลาง transaction Go ยกเลิก query ที่ค้างและ rollback (`ctx` ของ request) Node ทำต่อจน commit ผลสุดท้ายถูกทั้งคู่: ส่งซ้ำด้วย key เดิมแล้ว Node ได้คำตอบ replay ส่วน Go ทำใหม่ตั้งแต่ต้น
+- Node ใส่ header `Connection: keep-alive` ใน response ของ HTTP/1.1 ส่วน Go ไม่ใส่ (ค่าเริ่มต้นของ HTTP/1.1 เหมือนกัน) ต่อจากเรื่อง `Keep-Alive` ของ G1
 
 ### G4: คิว
 
-- **สเปก:** `services/queue.ts`, `routes/student-queue.ts`, `packages/shared/src/queue.ts`, `requireAdmittedTicket` ใน `registrations.ts`, [คิวในวันลงทะเบียน](operations.md#คิวในวันลงทะเบียน)
-- **ทำ:** join/heartbeat/done/GET ถือ `lockQueue` (`pg_advisory_xact_lock(2, round_id)`) ตัวเดียวและเขียนแค่ `queue_tickets`, ถ้า writer ใดถือทั้ง round lock และ queue lock ให้ถือ queue lock ทีหลังสุด, `403 queue_required` ที่ `/clubs` และการเขียนที่เอาที่นั่ง, `409 queue_off` สำหรับรอบที่ไม่มีคิว, ค่า `QUEUE_IDLE_TIMEOUT_SECONDS` และ `QUEUE_ADMISSION_TTL_SECONDS`
-- **เทสต์ที่ย้าย:** `queue`, `queue-gate`, `queue-concurrency` และ helper `test/support/queue.ts` (`takeTurn`, `admitStudents`)
+- **สเปก:** `services/queue.ts`, `routes/student-queue.ts`, `packages/shared/src/queue.ts`, [คิวในวันลงทะเบียน](operations.md#คิวในวันลงทะเบียน) (ประตูคิว `requireAdmittedTicket` และ `403 queue_required` ทำแล้วใน G3: `internal/queue/gate.go`)
+- **ทำ:** join/heartbeat/done/GET ถือ `roundlock.Queue` (`pg_advisory_xact_lock(2, round_id)`) ตัวเดียวและเขียนแค่ `queue_tickets`, ถ้า writer ใดถือทั้ง round lock และ queue lock ให้ถือ queue lock ทีหลังสุด, `409 queue_off` สำหรับรอบที่ไม่มีคิว (ค่า `QUEUE_IDLE_TIMEOUT_SECONDS` และ `QUEUE_ADMISSION_TTL_SECONDS` อ่านใน `config.Queue` แล้วตั้งแต่ G1)
+- **เทสต์ที่ย้าย:** `queue`, `queue-concurrency` และ helper `test/support/queue.ts` ส่วนที่เหลือ แล้วเปลี่ยน `seattest.TakeTurn`/`AdmitDirectly`/`ReleaseTicket` และเคสของ `queue_gate_test.go` ที่ G3 เขียน ticket ด้วย SQL ให้ผ่าน endpoint ของคิวจริงแบบ Node
 
 ### G5: admin จัดการรอบและชุมนุม
 
