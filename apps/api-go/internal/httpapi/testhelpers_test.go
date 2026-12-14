@@ -81,7 +81,7 @@ type testApp struct {
 	logs    *logBuffer
 }
 
-func newTestApp(t *testing.T, database Database, trustProxy bool, extra func(*router)) *testApp {
+func newTestApp(t *testing.T, database *db.Pool, trustProxy bool, extra func(*router)) *testApp {
 	t.Helper()
 	var withAPI func(*router, *api)
 	if extra != nil {

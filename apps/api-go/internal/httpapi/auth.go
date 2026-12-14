@@ -10,6 +10,8 @@ import (
 
 	"github.com/tanapoom1997/club-registration/apps/api-go/internal/apperr"
 	"github.com/tanapoom1997/club-registration/apps/api-go/internal/auth"
+	"github.com/tanapoom1997/club-registration/apps/api-go/internal/config"
+	"github.com/tanapoom1997/club-registration/apps/api-go/internal/db"
 	"github.com/tanapoom1997/club-registration/apps/api-go/internal/ratelimit"
 )
 
@@ -27,17 +29,19 @@ const (
 	passwordChangeWindow   = 15 * time.Minute
 )
 
-// api is what the routes share: the database, the hasher, sessions and the rate limiters. One is
-// built per handler, as the Node api builds its limiters per app.
+// api is what the routes share: the database, the hasher, sessions, the queue settings and the
+// rate limiters. One is built per handler, as the Node api builds its limiters per app.
 type api struct {
-	db         Database
+	db         *db.Pool
 	hasher     *auth.Hasher
 	sessions   *auth.Sessions
 	trustProxy bool
+	queue      config.Queue
 
 	loginByIP       *ratelimit.Limiter
 	loginByAccount  *ratelimit.Limiter
 	passwordChanges *ratelimit.Limiter
+	studentWrites   *ratelimit.Limiter
 }
 
 func newAPI(opts Options) *api {
@@ -46,9 +50,11 @@ func newAPI(opts Options) *api {
 		hasher:          opts.Hasher,
 		sessions:        auth.NewSessions(opts.JWTSecret, opts.Now),
 		trustProxy:      opts.TrustProxy,
+		queue:           opts.Queue,
 		loginByIP:       ratelimit.New(loginAttemptsPerIP, loginIPWindow, opts.Now),
 		loginByAccount:  ratelimit.New(loginAttemptsPerAccount, loginAccountWindow, opts.Now),
 		passwordChanges: ratelimit.New(passwordChangesPerUser, passwordChangeWindow, opts.Now),
+		studentWrites:   ratelimit.New(writesPerStudent, studentWriteWindow, opts.Now),
 	}
 }
 

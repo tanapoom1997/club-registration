@@ -71,8 +71,9 @@ func freeAddr(t *testing.T) string {
 	return addr
 }
 
-// startNodeAPI runs the Node api until the test ends and returns its address.
-func startNodeAPI(t *testing.T, databaseURL, secret string) string {
+// startNodeAPI runs the Node api until the test ends and returns its address. extraEnv are more
+// NAME=value settings for it.
+func startNodeAPI(t *testing.T, databaseURL, secret string, extraEnv ...string) string {
 	t.Helper()
 	node, tsx := nodeOrSkip(t)
 	addr := freeAddr(t)
@@ -88,6 +89,7 @@ func startNodeAPI(t *testing.T, databaseURL, secret string) string {
 	// Only what the server reads: nothing from the developer's shell or .env.
 	cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + os.Getenv("HOME"), "NODE_ENV=production",
 		"PORT=" + port, "DATABASE_URL=" + databaseURL, "JWT_SECRET=" + secret}
+	cmd.Env = append(cmd.Env, extraEnv...)
 	logs := &logBuffer{}
 	cmd.Stdout, cmd.Stderr = logs, logs
 	if err := cmd.Start(); err != nil {

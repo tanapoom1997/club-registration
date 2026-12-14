@@ -1,0 +1,1406 @@
+{
+  "_comment": "Answers of the Node api (Fastify 5.12, fastify-type-provider-zod 7, Zod 4.6, Node 24, NODE_ENV=production, as club_app) to the cases of student_parity_test.go, captured on 2026-12-14 from a throwaway Postgres seeded with studentParitySeed (fictional data). Helmet headers, Date, Keep-Alive and Connection: keep-alive are left out (closes says whether the connection closes); registeredAt, joinedAt and at are <time>.",
+  "cases": [
+    {
+      "name": "round no cookie",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round admin",
+      "status": 403,
+      "body": "{\"code\":\"forbidden\",\"message\":\"Not allowed\"}",
+      "headers": ["content-length: 44", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round must-change",
+      "status": 403,
+      "body": "{\"code\":\"password_change_required\",\"message\":\"Password must be changed first\"}",
+      "headers": ["content-length: 78", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round no profile",
+      "status": 403,
+      "body": "{\"code\":\"student_profile_missing\",\"message\":\"This student account has no grade or classroom yet; ask an admin to import it\"}",
+      "headers": ["content-length: 124", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs no profile",
+      "status": 403,
+      "body": "{\"code\":\"student_profile_missing\",\"message\":\"This student account has no grade or classroom yet; ask an admin to import it\"}",
+      "headers": ["content-length: 124", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs admin with a query",
+      "status": 403,
+      "body": "{\"code\":\"forbidden\",\"message\":\"Not allowed\"}",
+      "headers": ["content-length: 44", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register no cookie, bad body",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register admin, bad body",
+      "status": 403,
+      "body": "{\"code\":\"forbidden\",\"message\":\"Not allowed\"}",
+      "headers": ["content-length: 44", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register must-change, bad body",
+      "status": 403,
+      "body": "{\"code\":\"password_change_required\",\"message\":\"Password must be changed first\"}",
+      "headers": ["content-length: 78", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "cancel no cookie",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round s1",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"parity-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":false},\"registration\":null,\"waitlist\":null,\"adminChange\":null}",
+      "headers": ["content-length: 209", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs s1",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"parity-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":false},\"registration\":null,\"waitlist\":null,\"adminChange\":null,\"clubs\":[{\"id\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมสมมติ หนึ่ง\",\"description\":\"บรรทัดแรก\\nบรรทัดสอง \\\"อ้าง\\\" <b>&</b>\",\"capacity\":2,\"registered\":0,\"remaining\":2,\"advisorNames\":[\"ครูสมมติ ที่ปรึกษา\",\"ครูสมมติ คนที่สอง\"],\"waitlistCount\":0},{\"id\":2,\"clubCode\":\"P002\",\"name\":\"ชุมนุมสมมติ สอง\",\"description\":\"\",\"capacity\":1,\"registered\":1,\"remaining\":0,\"advisorNames\":[],\"waitlistCount\":0},{\"id\":3,\"clubCode\":\"P003\",\"name\":\"ชุมนุมสมมติ ปิด\",\"description\":\"\",\"capacity\":0,\"registered\":0,\"remaining\":0,\"advisorNames\":[],\"waitlistCount\":0},{\"id\":4,\"clubCode\":\"P004\",\"name\":\"ชุมนุมสมมติ สี่\",\"description\":\"\",\"capacity\":30,\"registered\":2,\"remaining\":28,\"advisorNames\":[],\"waitlistCount\":0}]}",
+      "headers": ["content-length: 1115", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "HEAD round s1",
+      "status": 200,
+      "body": "",
+      "headers": ["content-length: 209", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "HEAD clubs s1",
+      "status": 200,
+      "body": "",
+      "headers": ["content-length: 1115", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round grade 5 without a round",
+      "status": 200,
+      "body": "{\"round\":null,\"registration\":null,\"waitlist\":null,\"adminChange\":null}",
+      "headers": ["content-length: 69", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs grade 5 without a round",
+      "status": 200,
+      "body": "{\"round\":null,\"registration\":null,\"waitlist\":null,\"adminChange\":null,\"clubs\":[]}",
+      "headers": ["content-length: 80", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round upcoming",
+      "status": 200,
+      "body": "{\"round\":{\"id\":3,\"term\":\"parity-1\",\"grade\":3,\"opensAt\":\"2099-01-01T00:00:00.000Z\",\"closesAt\":\"2099-02-01T00:00:00.123Z\",\"status\":\"upcoming\",\"hasQueue\":true},\"registration\":null,\"waitlist\":null,\"adminChange\":null}",
+      "headers": ["content-length: 212", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs upcoming",
+      "status": 200,
+      "body": "{\"round\":{\"id\":3,\"term\":\"parity-1\",\"grade\":3,\"opensAt\":\"2099-01-01T00:00:00.000Z\",\"closesAt\":\"2099-02-01T00:00:00.123Z\",\"status\":\"upcoming\",\"hasQueue\":true},\"registration\":null,\"waitlist\":null,\"adminChange\":null,\"clubs\":[{\"id\":6,\"clubCode\":\"U001\",\"name\":\"ชุมนุมสมมติ ยังไม่เปิด\",\"description\":\"\",\"capacity\":5,\"registered\":0,\"remaining\":5,\"advisorNames\":[],\"waitlistCount\":0}]}",
+      "headers": ["content-length: 418", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round closed with a seat",
+      "status": 200,
+      "body": "{\"round\":{\"id\":4,\"term\":\"parity-0\",\"grade\":4,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2000-02-01T00:00:00.000Z\",\"status\":\"closed\",\"hasQueue\":true},\"registration\":{\"club\":{\"id\":7,\"clubCode\":\"Z001\",\"name\":\"ชุมนุมสมมติ ปิดแล้ว\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"waitlist\":null,\"adminChange\":null}",
+      "headers": ["content-length: 377", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs closed",
+      "status": 200,
+      "body": "{\"round\":{\"id\":4,\"term\":\"parity-0\",\"grade\":4,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2000-02-01T00:00:00.000Z\",\"status\":\"closed\",\"hasQueue\":true},\"registration\":{\"club\":{\"id\":7,\"clubCode\":\"Z001\",\"name\":\"ชุมนุมสมมติ ปิดแล้ว\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"waitlist\":null,\"adminChange\":null,\"clubs\":[{\"id\":7,\"clubCode\":\"Z001\",\"name\":\"ชุมนุมสมมติ ปิดแล้ว\",\"description\":\"\",\"capacity\":5,\"registered\":1,\"remaining\":4,\"advisorNames\":[],\"waitlistCount\":0},{\"id\":8,\"clubCode\":\"Z002\",\"name\":\"ชุมนุมสมมติ ปิดแล้วสอง\",\"description\":\"\",\"capacity\":5,\"registered\":0,\"remaining\":5,\"advisorNames\":[],\"waitlistCount\":0}]}",
+      "headers": ["content-length: 770", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round with a queue",
+      "status": 200,
+      "body": "{\"round\":{\"id\":2,\"term\":\"parity-1\",\"grade\":2,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"registration\":null,\"waitlist\":null,\"adminChange\":null}",
+      "headers": ["content-length: 208", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs with a queue, admitted",
+      "status": 200,
+      "body": "{\"round\":{\"id\":2,\"term\":\"parity-1\",\"grade\":2,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":true},\"registration\":null,\"waitlist\":null,\"adminChange\":null,\"clubs\":[{\"id\":5,\"clubCode\":\"Q001\",\"name\":\"ชุมนุมสมมติ คิว\",\"description\":\"\",\"capacity\":5,\"registered\":0,\"remaining\":5,\"advisorNames\":[],\"waitlistCount\":0}]}",
+      "headers": ["content-length: 393", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs with a queue, no ticket",
+      "status": 403,
+      "body": "{\"code\":\"queue_required\",\"message\":\"Choosing a club in an open round needs your turn in the queue; join the queue and wait for it\"}",
+      "headers": ["content-length: 131", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs with a queue, waiting",
+      "status": 403,
+      "body": "{\"code\":\"queue_required\",\"message\":\"Choosing a club in an open round needs your turn in the queue; join the queue and wait for it\"}",
+      "headers": ["content-length: 131", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round admin assigned",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"parity-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":false},\"registration\":{\"club\":{\"id\":4,\"clubCode\":\"P004\",\"name\":\"ชุมนุมสมมติ สี่\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"waitlist\":null,\"adminChange\":{\"kind\":\"assigned\",\"club\":{\"id\":4,\"clubCode\":\"P004\",\"name\":\"ชุมนุมสมมติ สี่\"},\"at\":\"<time>\"}}",
+      "headers": ["content-length: 498", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round admin moved",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"parity-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":false},\"registration\":{\"club\":{\"id\":4,\"clubCode\":\"P004\",\"name\":\"ชุมนุมสมมติ สี่\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"waitlist\":null,\"adminChange\":{\"kind\":\"moved\",\"club\":{\"id\":4,\"clubCode\":\"P004\",\"name\":\"ชุมนุมสมมติ สี่\"},\"at\":\"<time>\",\"fromClub\":{\"id\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมสมมติ หนึ่ง\"}}}",
+      "headers": ["content-length: 592", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round admin removed",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"parity-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":false},\"registration\":null,\"waitlist\":null,\"adminChange\":{\"kind\":\"removed\",\"club\":{\"id\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมสมมติ หนึ่ง\"},\"at\":\"<time>\"}}",
+      "headers": ["content-length: 348", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round admin removed from the waitlist",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"parity-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":false},\"registration\":null,\"waitlist\":null,\"adminChange\":{\"kind\":\"waitlist_removed\",\"club\":{\"id\":2,\"clubCode\":\"P002\",\"name\":\"ชุมนุมสมมติ สอง\"},\"at\":\"<time>\"}}",
+      "headers": ["content-length: 351", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs admin moved",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"parity-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":false},\"registration\":{\"club\":{\"id\":4,\"clubCode\":\"P004\",\"name\":\"ชุมนุมสมมติ สี่\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"waitlist\":null,\"adminChange\":{\"kind\":\"moved\",\"club\":{\"id\":4,\"clubCode\":\"P004\",\"name\":\"ชุมนุมสมมติ สี่\"},\"at\":\"<time>\",\"fromClub\":{\"id\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมสมมติ หนึ่ง\"}},\"clubs\":[{\"id\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมสมมติ หนึ่ง\",\"description\":\"บรรทัดแรก\\nบรรทัดสอง \\\"อ้าง\\\" <b>&</b>\",\"capacity\":2,\"registered\":0,\"remaining\":2,\"advisorNames\":[\"ครูสมมติ ที่ปรึกษา\",\"ครูสมมติ คนที่สอง\"],\"waitlistCount\":0},{\"id\":2,\"clubCode\":\"P002\",\"name\":\"ชุมนุมสมมติ สอง\",\"description\":\"\",\"capacity\":1,\"registered\":1,\"remaining\":0,\"advisorNames\":[],\"waitlistCount\":0},{\"id\":3,\"clubCode\":\"P003\",\"name\":\"ชุมนุมสมมติ ปิด\",\"description\":\"\",\"capacity\":0,\"registered\":0,\"remaining\":0,\"advisorNames\":[],\"waitlistCount\":0},{\"id\":4,\"clubCode\":\"P004\",\"name\":\"ชุมนุมสมมติ สี่\",\"description\":\"\",\"capacity\":30,\"registered\":2,\"remaining\":28,\"advisorNames\":[],\"waitlistCount\":0}]}",
+      "headers": ["content-length: 1498", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round query ?grade=1",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round query ?studentId=2",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round query ?",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"parity-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":false},\"registration\":null,\"waitlist\":null,\"adminChange\":null}",
+      "headers": ["content-length: 209", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round query ?&",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"parity-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":false},\"registration\":null,\"waitlist\":null,\"adminChange\":null}",
+      "headers": ["content-length: 209", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round query ?&&",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"parity-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":false},\"registration\":null,\"waitlist\":null,\"adminChange\":null}",
+      "headers": ["content-length: 209", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round query ?=",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round query ?=1",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round query ?a",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round query ?a=",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round query ?%20=1",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs query ?roundId=1",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "POST round",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Route not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "GET registration",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Route not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "PUT cancel",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Route not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "DELETE registration",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Route not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register s1 P001",
+      "status": 200,
+      "body": "{\"registration\":{\"club\":{\"id\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมสมมติ หนึ่ง\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"adminChange\":null}",
+      "headers": ["content-length: 201", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register s1 P001 replayed",
+      "status": 200,
+      "body": "{\"registration\":{\"club\":{\"id\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมสมมติ หนึ่ง\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"adminChange\":null}",
+      "headers": ["content-length: 201", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register s1 P001 new key (already held)",
+      "status": 200,
+      "body": "{\"registration\":{\"club\":{\"id\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมสมมติ หนึ่ง\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"adminChange\":null}",
+      "headers": ["content-length: 201", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register s1 P004 reusing the key",
+      "status": 409,
+      "body": "{\"code\":\"idempotency_key_reused\",\"message\":\"This request was already carried out; send a new request to do it again\"}",
+      "headers": ["content-length: 117", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register s1 P004 (already registered)",
+      "status": 409,
+      "body": "{\"code\":\"already_registered\",\"message\":\"You are already registered in another club this round; cancel it first\"}",
+      "headers": ["content-length: 112", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register s1 unknown club",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Club not found\"}",
+      "headers": ["content-length: 47", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register s1 another grade's club",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Club not found\"}",
+      "headers": ["content-length: 47", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register s1 the closed round's club",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Club not found\"}",
+      "headers": ["content-length: 47", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register upcoming round",
+      "status": 409,
+      "body": "{\"code\":\"round_not_open\",\"message\":\"Registration for this round is not open\"}",
+      "headers": ["content-length: 77", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register closed round, club held",
+      "status": 200,
+      "body": "{\"registration\":{\"club\":{\"id\":7,\"clubCode\":\"Z001\",\"name\":\"ชุมนุมสมมติ ปิดแล้ว\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"adminChange\":null}",
+      "headers": ["content-length: 207", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register closed round, other club",
+      "status": 409,
+      "body": "{\"code\":\"round_not_open\",\"message\":\"Registration for this round is not open\"}",
+      "headers": ["content-length: 77", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register no profile",
+      "status": 403,
+      "body": "{\"code\":\"student_profile_missing\",\"message\":\"This student account has no grade or classroom yet; ask an admin to import it\"}",
+      "headers": ["content-length: 124", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register full club",
+      "status": 409,
+      "body": "{\"code\":\"club_full\",\"message\":\"This club is full\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register capacity 0",
+      "status": 409,
+      "body": "{\"code\":\"club_full\",\"message\":\"This club is full\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join a club with a free seat",
+      "status": 409,
+      "body": "{\"code\":\"waitlist_not_needed\",\"message\":\"This club has a free seat; take it directly instead of waiting\"}",
+      "headers": ["content-length: 105", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join capacity 0",
+      "status": 409,
+      "body": "{\"code\":\"club_not_accepting\",\"message\":\"This club takes no students (capacity 0), so it has no waitlist\"}",
+      "headers": ["content-length: 105", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join the full club",
+      "status": 200,
+      "body": "{\"waitlist\":{\"club\":{\"id\":2,\"clubCode\":\"P002\",\"name\":\"ชุมนุมสมมติ สอง\"},\"position\":1,\"joinedAt\":\"<time>\"},\"adminChange\":null}",
+      "headers": ["content-length: 171", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join the full club replayed",
+      "status": 200,
+      "body": "{\"waitlist\":{\"club\":{\"id\":2,\"clubCode\":\"P002\",\"name\":\"ชุมนุมสมมติ สอง\"},\"position\":1,\"joinedAt\":\"<time>\"},\"adminChange\":null}",
+      "headers": ["content-length: 171", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join the full club new key (already waiting)",
+      "status": 200,
+      "body": "{\"waitlist\":{\"club\":{\"id\":2,\"clubCode\":\"P002\",\"name\":\"ชุมนุมสมมติ สอง\"},\"position\":1,\"joinedAt\":\"<time>\"},\"adminChange\":null}",
+      "headers": ["content-length: 171", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join reusing a key for another club",
+      "status": 409,
+      "body": "{\"code\":\"idempotency_key_reused\",\"message\":\"This request was already carried out; send a new request to do it again\"}",
+      "headers": ["content-length: 117", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join the club held",
+      "status": 409,
+      "body": "{\"code\":\"already_in_club\",\"message\":\"You already have a seat in this club\"}",
+      "headers": ["content-length: 75", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join unknown club",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Club not found\"}",
+      "headers": ["content-length: 47", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join upcoming round",
+      "status": 409,
+      "body": "{\"code\":\"round_not_open\",\"message\":\"Registration for this round is not open\"}",
+      "headers": ["content-length: 77", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join no profile",
+      "status": 403,
+      "body": "{\"code\":\"student_profile_missing\",\"message\":\"This student account has no grade or classroom yet; ask an admin to import it\"}",
+      "headers": ["content-length: 124", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round s2 waiting",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"parity-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":false},\"registration\":null,\"waitlist\":{\"club\":{\"id\":2,\"clubCode\":\"P002\",\"name\":\"ชุมนุมสมมติ สอง\"},\"position\":1,\"joinedAt\":\"<time>\"},\"adminChange\":null}",
+      "headers": ["content-length: 344", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs s2 waiting",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"parity-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":false},\"registration\":null,\"waitlist\":{\"club\":{\"id\":2,\"clubCode\":\"P002\",\"name\":\"ชุมนุมสมมติ สอง\"},\"position\":1,\"joinedAt\":\"<time>\"},\"adminChange\":null,\"clubs\":[{\"id\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมสมมติ หนึ่ง\",\"description\":\"บรรทัดแรก\\nบรรทัดสอง \\\"อ้าง\\\" <b>&</b>\",\"capacity\":2,\"registered\":1,\"remaining\":1,\"advisorNames\":[\"ครูสมมติ ที่ปรึกษา\",\"ครูสมมติ คนที่สอง\"],\"waitlistCount\":0},{\"id\":2,\"clubCode\":\"P002\",\"name\":\"ชุมนุมสมมติ สอง\",\"description\":\"\",\"capacity\":1,\"registered\":1,\"remaining\":0,\"advisorNames\":[],\"waitlistCount\":1},{\"id\":3,\"clubCode\":\"P003\",\"name\":\"ชุมนุมสมมติ ปิด\",\"description\":\"\",\"capacity\":0,\"registered\":0,\"remaining\":0,\"advisorNames\":[],\"waitlistCount\":0},{\"id\":4,\"clubCode\":\"P004\",\"name\":\"ชุมนุมสมมติ สี่\",\"description\":\"\",\"capacity\":30,\"registered\":2,\"remaining\":28,\"advisorNames\":[],\"waitlistCount\":0}]}",
+      "headers": ["content-length: 1250", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "leave with no entry",
+      "status": 409,
+      "body": "{\"code\":\"not_waitlisted\",\"message\":\"You are not on a waitlist this round\"}",
+      "headers": ["content-length: 74", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "leave no round",
+      "status": 409,
+      "body": "{\"code\":\"round_not_open\",\"message\":\"Registration for this round is not open\"}",
+      "headers": ["content-length: 77", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "leave upcoming",
+      "status": 409,
+      "body": "{\"code\":\"round_not_open\",\"message\":\"Registration for this round is not open\"}",
+      "headers": ["content-length: 77", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "leave no profile",
+      "status": 403,
+      "body": "{\"code\":\"student_profile_missing\",\"message\":\"This student account has no grade or classroom yet; ask an admin to import it\"}",
+      "headers": ["content-length: 124", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "change without a seat",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register s4 P004",
+      "status": 200,
+      "body": "{\"registration\":{\"club\":{\"id\":4,\"clubCode\":\"P004\",\"name\":\"ชุมนุมสมมติ สี่\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"adminChange\":null}",
+      "headers": ["content-length: 195", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register path with a query (already held)",
+      "status": 200,
+      "body": "{\"registration\":{\"club\":{\"id\":4,\"clubCode\":\"P004\",\"name\":\"ชุมนุมสมมติ สี่\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"adminChange\":null}",
+      "headers": ["content-length: 195", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "change unknown club",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Club not found\"}",
+      "headers": ["content-length: 47", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "change upcoming round",
+      "status": 409,
+      "body": "{\"code\":\"round_not_open\",\"message\":\"Registration for this round is not open\"}",
+      "headers": ["content-length: 77", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "change closed round",
+      "status": 409,
+      "body": "{\"code\":\"round_not_open\",\"message\":\"Registration for this round is not open\"}",
+      "headers": ["content-length: 77", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "change closed round, club held",
+      "status": 200,
+      "body": "{\"registration\":{\"club\":{\"id\":7,\"clubCode\":\"Z001\",\"name\":\"ชุมนุมสมมติ ปิดแล้ว\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"adminChange\":null}",
+      "headers": ["content-length: 207", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "change P004 to P001",
+      "status": 200,
+      "body": "{\"registration\":{\"club\":{\"id\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมสมมติ หนึ่ง\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"adminChange\":null}",
+      "headers": ["content-length: 201", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "change P004 to P001 replayed",
+      "status": 200,
+      "body": "{\"registration\":{\"club\":{\"id\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมสมมติ หนึ่ง\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"adminChange\":null}",
+      "headers": ["content-length: 201", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "change to the club held",
+      "status": 200,
+      "body": "{\"registration\":{\"club\":{\"id\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมสมมติ หนึ่ง\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"adminChange\":null}",
+      "headers": ["content-length: 201", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "change to the full club",
+      "status": 409,
+      "body": "{\"code\":\"club_full\",\"message\":\"This club is full\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "change reusing a register key",
+      "status": 409,
+      "body": "{\"code\":\"idempotency_key_reused\",\"message\":\"This request was already carried out; send a new request to do it again\"}",
+      "headers": ["content-length: 117", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "change no profile",
+      "status": 403,
+      "body": "{\"code\":\"student_profile_missing\",\"message\":\"This student account has no grade or classroom yet; ask an admin to import it\"}",
+      "headers": ["content-length: 124", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "cancel s4",
+      "status": 200,
+      "body": "{\"registration\":null,\"adminChange\":null}",
+      "headers": ["content-length: 40", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "cancel s4 again",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "cancel s4 replayed",
+      "status": 200,
+      "body": "{\"registration\":null,\"adminChange\":null}",
+      "headers": ["content-length: 40", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "cancel reusing a join key",
+      "status": 409,
+      "body": "{\"code\":\"idempotency_key_reused\",\"message\":\"This request was already carried out; send a new request to do it again\"}",
+      "headers": ["content-length: 117", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "cancel upcoming",
+      "status": 409,
+      "body": "{\"code\":\"round_not_open\",\"message\":\"Registration for this round is not open\"}",
+      "headers": ["content-length: 77", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "cancel closed",
+      "status": 409,
+      "body": "{\"code\":\"round_not_open\",\"message\":\"Registration for this round is not open\"}",
+      "headers": ["content-length: 77", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "cancel no round",
+      "status": 409,
+      "body": "{\"code\":\"round_not_open\",\"message\":\"Registration for this round is not open\"}",
+      "headers": ["content-length: 77", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "cancel no profile",
+      "status": 403,
+      "body": "{\"code\":\"student_profile_missing\",\"message\":\"This student account has no grade or classroom yet; ask an admin to import it\"}",
+      "headers": ["content-length: 124", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "cancel the holder (promotes s2)",
+      "status": 200,
+      "body": "{\"registration\":null,\"adminChange\":null}",
+      "headers": ["content-length: 40", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round s2 promoted",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"parity-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":false},\"registration\":{\"club\":{\"id\":2,\"clubCode\":\"P002\",\"name\":\"ชุมนุมสมมติ สอง\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":true},\"waitlist\":null,\"adminChange\":null}",
+      "headers": ["content-length: 363", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "leave after the promotion",
+      "status": 409,
+      "body": "{\"code\":\"not_waitlisted\",\"message\":\"You are not on a waitlist this round\"}",
+      "headers": ["content-length: 74", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join replayed after the promotion",
+      "status": 200,
+      "body": "{\"waitlist\":null,\"adminChange\":null}",
+      "headers": ["content-length: 36", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "change s2 out of the promoted seat",
+      "status": 200,
+      "body": "{\"registration\":{\"club\":{\"id\":4,\"clubCode\":\"P004\",\"name\":\"ชุมนุมสมมติ สี่\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"adminChange\":null}",
+      "headers": ["content-length: 195", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round s2 changed",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"parity-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":false},\"registration\":{\"club\":{\"id\":4,\"clubCode\":\"P004\",\"name\":\"ชุมนุมสมมติ สี่\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"waitlist\":null,\"adminChange\":null}",
+      "headers": ["content-length: 364", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register the club an admin assigned",
+      "status": 200,
+      "body": "{\"registration\":{\"club\":{\"id\":4,\"clubCode\":\"P004\",\"name\":\"ชุมนุมสมมติ สี่\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"adminChange\":{\"kind\":\"assigned\",\"club\":{\"id\":4,\"clubCode\":\"P004\",\"name\":\"ชุมนุมสมมติ สี่\"},\"at\":\"<time>\"}}",
+      "headers": ["content-length: 329", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "change the moved student to the club held",
+      "status": 200,
+      "body": "{\"registration\":{\"club\":{\"id\":4,\"clubCode\":\"P004\",\"name\":\"ชุมนุมสมมติ สี่\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"adminChange\":{\"kind\":\"moved\",\"club\":{\"id\":4,\"clubCode\":\"P004\",\"name\":\"ชุมนุมสมมติ สี่\"},\"at\":\"<time>\",\"fromClub\":{\"id\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมสมมติ หนึ่ง\"}}}",
+      "headers": ["content-length: 423", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register replayed after an admin removal",
+      "status": 200,
+      "body": "{\"registration\":null,\"adminChange\":{\"kind\":\"removed\",\"club\":{\"id\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมสมมติ หนึ่ง\"},\"at\":\"<time>\"}}",
+      "headers": ["content-length: 179", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join replayed after an admin's waitlist removal",
+      "status": 200,
+      "body": "{\"waitlist\":null,\"adminChange\":{\"kind\":\"waitlist_removed\",\"club\":{\"id\":2,\"clubCode\":\"P002\",\"name\":\"ชุมนุมสมมติ สอง\"},\"at\":\"<time>\"}}",
+      "headers": ["content-length: 178", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "cancel without a seat after an admin removal",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "leave after an admin's waitlist removal",
+      "status": 409,
+      "body": "{\"code\":\"not_waitlisted\",\"message\":\"You are not on a waitlist this round\"}",
+      "headers": ["content-length: 74", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "cancel the assigned seat",
+      "status": 200,
+      "body": "{\"registration\":null,\"adminChange\":null}",
+      "headers": ["content-length: 40", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "round after the student's own cancel",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"parity-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":false},\"registration\":null,\"waitlist\":null,\"adminChange\":null}",
+      "headers": ["content-length: 209", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register with a queue, admitted",
+      "status": 200,
+      "body": "{\"registration\":{\"club\":{\"id\":5,\"clubCode\":\"Q001\",\"name\":\"ชุมนุมสมมติ คิว\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"adminChange\":null}",
+      "headers": ["content-length: 195", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register with a queue, no ticket",
+      "status": 403,
+      "body": "{\"code\":\"queue_required\",\"message\":\"Choosing a club in an open round needs your turn in the queue; join the queue and wait for it\"}",
+      "headers": ["content-length: 131", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register with a queue, waiting",
+      "status": 403,
+      "body": "{\"code\":\"queue_required\",\"message\":\"Choosing a club in an open round needs your turn in the queue; join the queue and wait for it\"}",
+      "headers": ["content-length: 131", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "change with a queue, no ticket",
+      "status": 403,
+      "body": "{\"code\":\"queue_required\",\"message\":\"Choosing a club in an open round needs your turn in the queue; join the queue and wait for it\"}",
+      "headers": ["content-length: 131", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join with a queue, no ticket",
+      "status": 403,
+      "body": "{\"code\":\"queue_required\",\"message\":\"Choosing a club in an open round needs your turn in the queue; join the queue and wait for it\"}",
+      "headers": ["content-length: 131", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "cancel with a queue, no ticket",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "leave with a queue, no ticket",
+      "status": 409,
+      "body": "{\"code\":\"not_waitlisted\",\"message\":\"You are not on a waitlist this round\"}",
+      "headers": ["content-length: 74", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register with a queue, no ticket, unknown club",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Club not found\"}",
+      "headers": ["content-length: 47", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register with a queue, replay without a ticket",
+      "status": 200,
+      "body": "{\"registration\":{\"club\":{\"id\":5,\"clubCode\":\"Q001\",\"name\":\"ชุมนุมสมมติ คิว\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"adminChange\":null}",
+      "headers": ["content-length: 195", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register extra studentId",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register extra roundId",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register wrong-case ClubId",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register wrong-case IdempotencyKey",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register clubId 1.5",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register clubId as text",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register clubId 0",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register clubId -1",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register clubId -0",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register clubId 2147483648",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register clubId 1e400",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register clubId null",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register clubId true",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register clubId array",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register no clubId",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register no key",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register key null",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register key as number",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register key 15",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register key 129",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register key with a space",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register key with a dot",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register key with Thai",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register key with escapes",
+      "status": 200,
+      "body": "{\"registration\":{\"club\":{\"id\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมสมมติ หนึ่ง\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"adminChange\":null}",
+      "headers": ["content-length: 201", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register empty object",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register array",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register null",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register string",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register broken JSON",
+      "status": 400,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": true
+    },
+    {
+      "name": "register JSON after JSON",
+      "status": 400,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": true
+    },
+    {
+      "name": "register clubId 2147483647",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Club not found\"}",
+      "headers": ["content-length: 47", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register clubId 1.0",
+      "status": 200,
+      "body": "{\"registration\":{\"club\":{\"id\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมสมมติ หนึ่ง\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"adminChange\":null}",
+      "headers": ["content-length: 201", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register clubId 1e0 (already held)",
+      "status": 200,
+      "body": "{\"registration\":{\"club\":{\"id\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมสมมติ หนึ่ง\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"adminChange\":null}",
+      "headers": ["content-length: 201", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register clubId 1.0000000000000001 (already held)",
+      "status": 200,
+      "body": "{\"registration\":{\"club\":{\"id\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมสมมติ หนึ่ง\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"adminChange\":null}",
+      "headers": ["content-length: 201", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register key 16 (already held)",
+      "status": 200,
+      "body": "{\"registration\":{\"club\":{\"id\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมสมมติ หนึ่ง\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"adminChange\":null}",
+      "headers": ["content-length: 201", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register key 128 (already held)",
+      "status": 200,
+      "body": "{\"registration\":{\"club\":{\"id\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมสมมติ หนึ่ง\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"adminChange\":null}",
+      "headers": ["content-length: 201", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register no body",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register text/plain",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register form",
+      "status": 415,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register JSON with charset",
+      "status": 200,
+      "body": "{\"registration\":{\"club\":{\"id\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมสมมติ หนึ่ง\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"adminChange\":null}",
+      "headers": ["content-length: 201", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "register JSON with a BOM",
+      "status": 200,
+      "body": "{\"registration\":{\"club\":{\"id\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมสมมติ หนึ่ง\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"adminChange\":null}",
+      "headers": ["content-length: 201", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "cancel extra clubId",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "cancel no key",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "leave extra clubId",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "join wrong-case key",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "change 1.0",
+      "status": 200,
+      "body": "{\"registration\":{\"club\":{\"id\":4,\"clubCode\":\"P004\",\"name\":\"ชุมนุมสมมติ สี่\"},\"registeredAt\":\"<time>\",\"promotedFromWaitlist\":false},\"adminChange\":null}",
+      "headers": ["content-length: 195", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 1",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 2",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 3",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 4",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 5",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 6",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 7",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 8",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 9",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 10",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 11",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 12",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 13",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 14",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 15",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 16",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 17",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 18",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 19",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 20",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 21",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 22",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 23",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 24",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 25",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 26",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 27",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 28",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 29",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 30",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited register 31",
+      "status": 429,
+      "body": "{\"code\":\"rate_limited\",\"message\":\"Too many requests, try again later\"}",
+      "headers": [
+        "content-length: 70",
+        "content-type: application/json; charset=utf-8",
+        "retry-after: 60"
+      ],
+      "closes": false
+    },
+    {
+      "name": "limited cancel 32",
+      "status": 429,
+      "body": "{\"code\":\"rate_limited\",\"message\":\"Too many requests, try again later\"}",
+      "headers": [
+        "content-length: 70",
+        "content-type: application/json; charset=utf-8",
+        "retry-after: 60"
+      ],
+      "closes": false
+    },
+    {
+      "name": "limited invalid body",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "limited read",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"parity-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"status\":\"open\",\"hasQueue\":false},\"registration\":null,\"waitlist\":null,\"adminChange\":null}",
+      "headers": ["content-length: 209", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "another student keeps their budget",
+      "status": 409,
+      "body": "{\"code\":\"not_registered\",\"message\":\"You are not registered in a club this round\"}",
+      "headers": ["content-length: 81", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    }
+  ]
+}

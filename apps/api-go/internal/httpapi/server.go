@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/tanapoom1997/club-registration/apps/api-go/internal/auth"
+	"github.com/tanapoom1997/club-registration/apps/api-go/internal/config"
 	"github.com/tanapoom1997/club-registration/apps/api-go/internal/db"
 	"github.com/tanapoom1997/club-registration/apps/api-go/internal/logging"
 )
@@ -29,15 +30,10 @@ type Pinger interface {
 	Ping(ctx context.Context) error
 }
 
-// Database is the pool as the routes use it: queries, and a ping for the health check.
-type Database interface {
-	Pinger
-	db.Querier
-}
-
 // Options is what the handler is built from.
 type Options struct {
-	DB     Database
+	// DB is the pool: queries, transactions, and a ping for the health check.
+	DB     *db.Pool
 	Logger *slog.Logger
 	// TrustProxy: the api sits behind Caddy, so X-Forwarded-* describe the client.
 	TrustProxy bool
@@ -47,6 +43,9 @@ type Options struct {
 	Hasher *auth.Hasher
 	// Now is the clock of sessions and rate limits; nil means time.Now. Tests move it.
 	Now func() time.Time
+	// Queue is the queue's timeouts, which the queue gate of the student routes reads; the zero
+	// value means config.DefaultQueue (a zero idle timeout would expire every ticket at once).
+	Queue config.Queue
 }
 
 // NewHandler returns the api's whole HTTP handler.
@@ -60,10 +59,14 @@ func newHandler(opts Options, extra func(*router, *api)) http.Handler {
 	if opts.Now == nil {
 		opts.Now = time.Now
 	}
+	if opts.Queue == (config.Queue{}) {
+		opts.Queue = config.DefaultQueue
+	}
 	a := newAPI(opts)
 	rt := newRouter()
 	rt.handle(http.MethodGet, "/api/health", health(opts.DB))
 	a.authRoutes(rt)
+	a.studentRoutes(rt)
 	if extra != nil {
 		extra(rt, a)
 	}

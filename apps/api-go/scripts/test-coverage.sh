@@ -2,7 +2,8 @@
 # `pnpm --filter api-go test:coverage` (and root `pnpm test:coverage`, which CI runs): every test
 # with the race detector, coverage of every package of the module counted across packages (an
 # HTTP test covers the config it reads), then a failure if the total is below the floor. The test
-# helper package (internal/pgtest) is left out of the count, as test/ is for the Node api.
+# helper packages (internal/pgtest, internal/seattest) are left out of the count, as test/ is for
+# the Node api.
 # Report: apps/api-go/coverage/index.html (gitignored).
 set -euo pipefail
 
@@ -10,10 +11,10 @@ cd "$(dirname "$0")/.."
 
 # The last measured total, rounded down: CI fails if a change lowers coverage. Raise it when tests
 # are added; never lower it to pass.
-readonly MIN_COVERAGE=93
+readonly MIN_COVERAGE=94
 
 mkdir -p coverage
-packages="$(go list ./... | grep -v '/internal/pgtest$' | paste -sd, -)"
+packages="$(go list ./... | grep -Ev '/internal/(pgtest|seattest)$' | paste -sd, -)"
 go test -race -covermode=atomic -coverpkg="$packages" -coverprofile=coverage/coverage.out ./...
 go tool cover -html=coverage/coverage.out -o coverage/index.html
 
