@@ -1,4 +1,6 @@
-package config
+// Package jsnumber reads numbers from text as JavaScript's Number(string) does, which is what
+// Zod's z.coerce.number() runs in the Node api: environment variables and the ids in a URL path.
+package jsnumber
 
 import (
 	"errors"
@@ -10,9 +12,8 @@ import (
 	"unicode"
 )
 
-// The Node api reads numbers from env with Zod's z.coerce.number(), which is JavaScript's
-// Number(string). Operators may already rely on what it accepts (" 35 ", "35.0", "1e3", "0x10"),
-// so the same grammar is accepted here: ECMAScript StringToNumber.
+// The grammar is ECMAScript StringToNumber. Operators may already rely on what it accepts in env
+// (" 35 ", "35.0", "1e3", "0x10"), and a client in a path ("01", "1e0", "%201").
 var (
 	jsDecimal    = regexp.MustCompile(`^[+-]?(?:Infinity|(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)$`)
 	jsNonDecimal = regexp.MustCompile(`^0(?:[xX][0-9a-fA-F]+|[oO][0-7]+|[bB][01]+)$`)
@@ -27,8 +28,8 @@ func isJSWhitespace(r rune) bool {
 	return unicode.Is(unicode.Zs, r)
 }
 
-// jsNumber is Number(s). It returns NaN for text Number would not read.
-func jsNumber(s string) float64 {
+// FromString is Number(s). It returns NaN for text Number would not read.
+func FromString(s string) float64 {
 	s = strings.TrimFunc(s, isJSWhitespace)
 	switch {
 	case s == "":

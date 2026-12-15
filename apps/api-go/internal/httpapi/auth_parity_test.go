@@ -297,8 +297,20 @@ func (p *parityRun) mainCases() {
 	me("me tampered payload", parts[0]+"."+b64url(p.claims(map[string]any{"role": "admin"}))+"."+parts[2])
 	me("me padded segment", student+"=")
 
-	// The guard on other routes is checked in auth_test.go (the admin routes come in G5); the
-	// capture's cases for them are skipped here.
+	// The guard on another route, in its order: no session, then a forced password change, then
+	// the role.
+	adminRoute := func(name, cookie string) {
+		req := rawRequest{method: http.MethodGet, path: "/api/admin/rounds"}
+		if cookie != "" {
+			req.headers = []string{"Cookie: " + cookie}
+		}
+		p.step(name, req, "")
+	}
+	adminRoute("admin route no cookie", "")
+	adminRoute("admin route student", s("student"))
+	adminRoute("admin route must-change student", s("newbie"))
+	adminRoute("admin route must-change admin", s("adminNew"))
+	adminRoute("admin route admin", s("admin"))
 
 	// Change password.
 	p.step("change no cookie invalid body", changeRequest("", `{"currentPassword":"","newPassword":"x"}`), "")
@@ -355,14 +367,6 @@ func (p *parityRun) trustProxyCases() {
 	from("proxy no header (socket)", "", "fictional-pass-11")
 }
 
-// skippedParityCases are capture cases this step has no route for: the guard's answers on an
-// admin route (G5). auth_test.go checks the same order on test routes.
-var skippedParityCases = map[string]bool{
-	"admin route no cookie": true, "admin route student": true,
-	"admin route must-change student": true, "admin route must-change admin": true,
-	"admin route admin": true,
-}
-
 func compareParity(t *testing.T, want, got []parityExpectation) {
 	t.Helper()
 	byName := map[string]parityExpectation{}
@@ -371,9 +375,6 @@ func compareParity(t *testing.T, want, got []parityExpectation) {
 	}
 	compared := 0
 	for _, w := range want {
-		if skippedParityCases[w.Name] {
-			continue
-		}
 		g, ok := byName[w.Name]
 		if !ok {
 			t.Errorf("%s: not sent", w.Name)

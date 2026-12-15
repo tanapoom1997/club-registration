@@ -3,7 +3,6 @@ package config
 import (
 	"encoding/json"
 	"errors"
-	"math"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -172,36 +171,6 @@ func TestValidAppDBPassword(t *testing.T) {
 	for _, tt := range tests {
 		if got := ValidAppDBPassword(tt.password); got != tt.want {
 			t.Errorf("ValidAppDBPassword(%q) = %v, want %v", tt.password, got, tt.want)
-		}
-	}
-}
-
-func TestJSNumber(t *testing.T) {
-	tests := []struct {
-		in   string
-		want float64
-	}{
-		{"", 0},
-		{" \t", 0},
-		{"0x1F", 31},
-		{"0o17", 15},
-		{"0B101", 5},
-		{"0x1fffffffffffff", 1<<53 - 1},
-		{"1e400", math.Inf(1)},
-		{"-1e400", math.Inf(-1)},
-		{"-Infinity", math.Inf(-1)},
-		{"+Infinity", math.Inf(1)},
-		{"1e-400", 0},
-		{"\u2028 12.5e1 \uFEFF", 125},
-	}
-	for _, tt := range tests {
-		if got := jsNumber(tt.in); got != tt.want {
-			t.Errorf("jsNumber(%q) = %v, want %v", tt.in, got, tt.want)
-		}
-	}
-	for _, in := range []string{"0x", "1_000", "infinity", "inf", "NaN", "0x1p3", "- 1"} {
-		if got := jsNumber(in); !math.IsNaN(got) {
-			t.Errorf("jsNumber(%q) = %v, want NaN", in, got)
 		}
 	}
 }

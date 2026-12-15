@@ -52,7 +52,7 @@ var allowedSQL = `SELECT r.max_active IS NULL OR EXISTS (
 // write does; the club list calls it in its REPEATABLE READ snapshot, the one its answer's
 // hasQueue was read in.
 func RequireAdmittedTicket(studentID int, s config.Queue) func(ctx context.Context, q db.Querier, roundID int) error {
-	idle, ttl := seconds(s)
+	idle, ttl := Seconds(s)
 	return func(ctx context.Context, q db.Querier, roundID int) error {
 		var allowed bool
 		err := q.QueryRow(ctx, allowedSQL, roundID, studentID, idle, ttl).Scan(&allowed)
@@ -76,7 +76,7 @@ var hasAdmittedSQL = `SELECT EXISTS (
 // (DB clock). A plain read with no lock, so a transaction holding the round lock may call it
 // without joining the queue's lock order (roundlock).
 func HasAdmittedTicket(ctx context.Context, q db.Querier, roundID, studentID int, s config.Queue) (bool, error) {
-	idle, ttl := seconds(s)
+	idle, ttl := Seconds(s)
 	var admitted bool
 	if err := q.QueryRow(ctx, hasAdmittedSQL, roundID, studentID, idle, ttl).Scan(&admitted); err != nil {
 		return false, fmt.Errorf("read admitted ticket in round %d: %w", roundID, err)
