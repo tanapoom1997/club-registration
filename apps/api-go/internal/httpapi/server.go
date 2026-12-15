@@ -41,7 +41,8 @@ type Options struct {
 	JWTSecret string
 	// Hasher bounds Argon2 work for the whole process; commands that hash share none of it.
 	Hasher *auth.Hasher
-	// Now is the clock of sessions and rate limits; nil means time.Now. Tests move it.
+	// Now is the clock of sessions, rate limits and the status of a round in an admin answer; nil
+	// means time.Now. Tests move it.
 	Now func() time.Time
 	// Queue is the queue's timeouts, which the queue routes and the queue gate of the student
 	// routes read; the zero value means config.DefaultQueue (a zero idle timeout would expire
@@ -69,6 +70,8 @@ func newHandler(opts Options, extra func(*router, *api)) http.Handler {
 	a.authRoutes(rt)
 	a.studentRoutes(rt)
 	a.studentQueueRoutes(rt)
+	a.adminRoundRoutes(rt)
+	a.adminClubRoutes(rt)
 	if extra != nil {
 		extra(rt, a)
 	}

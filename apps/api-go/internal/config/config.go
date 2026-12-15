@@ -9,6 +9,8 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"github.com/tanapoom1997/club-registration/apps/api-go/internal/jsnumber"
 )
 
 // Env is APP_ENV.
@@ -261,7 +263,7 @@ func (p *parser) integer(name string, fallback, minimum, maximum int, emptyAsUns
 	if !ok || (emptyAsUnset && raw == "") {
 		return fallback
 	}
-	n := jsNumber(raw)
+	n := jsnumber.FromString(raw)
 	if math.IsNaN(n) || math.IsInf(n, 0) || n != math.Trunc(n) {
 		p.fail(name)
 		return 0

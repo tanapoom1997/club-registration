@@ -118,8 +118,9 @@ type Result struct {
 	Response Response
 }
 
-// seconds is the settings as the statements take them, whole seconds.
-func seconds(s config.Queue) (idle, ttl int) {
+// Seconds is the settings as the statements take them, whole seconds: the idle and ttl
+// placeholders of LiveTicket.
+func Seconds(s config.Queue) (idle, ttl int) {
 	return int(s.IdleTimeout / time.Second), int(s.AdmissionTTL / time.Second)
 }
 
@@ -130,7 +131,7 @@ var expireSQL = `UPDATE queue_tickets t SET status = 'expired'
 // expireStaleTickets marks the round's tickets that are no longer live as expired; it returns how
 // many.
 func expireStaleTickets(ctx context.Context, q db.Querier, roundID int, s config.Queue) (int, error) {
-	idle, ttl := seconds(s)
+	idle, ttl := Seconds(s)
 	tag, err := q.Exec(ctx, expireSQL, roundID, idle, ttl)
 	if err != nil {
 		return 0, fmt.Errorf("expire tickets of round %d: %w", roundID, err)
@@ -242,7 +243,7 @@ var findTicketSQL = `SELECT t.status,
      LIMIT 1`
 
 func findTicket(ctx context.Context, q db.Querier, roundID, studentID int, s config.Queue) (*Ticket, error) {
-	idle, ttl := seconds(s)
+	idle, ttl := Seconds(s)
 	var status TicketStatus
 	var live bool
 	var admittedUntil *time.Time

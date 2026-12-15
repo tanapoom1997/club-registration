@@ -46,6 +46,9 @@ type seatEnv struct {
 	// lowered: rounds whose max_active the case lowers under the admitted count on purpose, left
 	// out of the queue invariants' max_active check (reset before each case).
 	lowered []int
+	// noInvariants: the file sets counters directly, as its Node file does (admin-rounds,
+	// admin-clubs), and so, like that file, checks no invariant after a case.
+	noInvariants bool
 }
 
 func newSeatEnv(t *testing.T) *seatEnv {
@@ -73,7 +76,7 @@ func (e *seatEnv) run(t *testing.T, name string, fn func(t *testing.T)) {
 		e.lowered = nil
 		e.app = newAppWith(t, Options{DB: e.pool, JWTSecret: e.secret, Queue: e.queue}, nil)
 		fn(t)
-		if t.Failed() {
+		if t.Failed() || e.noInvariants {
 			return
 		}
 		if v := seattest.InvariantViolations(t, e.pool); len(v) > 0 {

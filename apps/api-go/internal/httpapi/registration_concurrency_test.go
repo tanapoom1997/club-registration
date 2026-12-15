@@ -17,10 +17,11 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/tanapoom1997/club-registration/apps/api-go/internal/apperr"
+	"github.com/tanapoom1997/club-registration/apps/api-go/internal/club"
 	"github.com/tanapoom1997/club-registration/apps/api-go/internal/config"
 	"github.com/tanapoom1997/club-registration/apps/api-go/internal/db"
 	"github.com/tanapoom1997/club-registration/apps/api-go/internal/queue"
-	"github.com/tanapoom1997/club-registration/apps/api-go/internal/roundlock"
+	"github.com/tanapoom1997/club-registration/apps/api-go/internal/round"
 	"github.com/tanapoom1997/club-registration/apps/api-go/internal/seat"
 	"github.com/tanapoom1997/club-registration/apps/api-go/internal/seattest"
 )
@@ -29,12 +30,8 @@ import (
 // the button at once against a real Postgres (README "Testing"). Requests go through the whole
 // handler (guard, validation, transaction), every one started on its own goroutine before any is
 // waited for, so they contend for the pool, the round advisory lock and the club row exactly as
-// concurrent HTTP requests would. All of it runs under -race.
-//
-// Where the Node file calls later steps of the rewrite, the same writes are made directly: an
-// admin's round edit of max_active is import lock → round lock → UPDATE → promote (G5's
-// updateRound takes these steps), and an admin's club edit is round lock → UPDATE capacity →
-// promote (G5's updateClub).
+// concurrent HTTP requests would. All of it runs under -race. Where the Node file calls the
+// admin services (updateRound, updateClub) directly, so does this one (round.Update, club.Update).
 
 // concurrencyQueue: tickets are admitted before each race and must outlast it: this file tests
 // the round lock, not ticket expiry, so a race slowed down by -race must not idle them out.
@@ -101,37 +98,21 @@ func (e *seatEnv) studentsInTurn(t *testing.T, roundID, count int) []int {
 	return ids
 }
 
-// setMaxActiveAsAdmin is the admin round edit's write of max_active: the import lock, the round
-// lock, the UPDATE, then the promote engine with the admin as actor.
+// setMaxActiveAsAdmin is the admin's round edit of max_active alone, the service in its own
+// transaction as the Node test calls updateRound.
 func setMaxActiveAsAdmin(ctx context.Context, pool *db.Pool, roundID int, maxActive *int, adminID int) error {
 	return db.WithTx(ctx, pool, func(tx pgx.Tx) error {
-		if err := roundlock.Import(ctx, tx); err != nil {
-			return err
-		}
-		held, err := roundlock.Round(ctx, tx, roundID)
-		if err != nil {
-			return err
-		}
-		if _, err := tx.Exec(ctx, "UPDATE rounds SET max_active = $2 WHERE id = $1", roundID, maxActive); err != nil {
-			return err
-		}
-		_, err = seat.Promote(ctx, tx, held, adminID)
+		_, _, err := round.Update(ctx, tx, roundID, round.Changes{MaxActiveSet: true, MaxActive: maxActive},
+			adminID, time.Now(), concurrencyQueue)
 		return err
 	})
 }
 
-// setCapacityAsAdmin is the admin club edit's write of a capacity: the round lock of the club,
-// the UPDATE, then the promote engine with the admin as actor.
+// setCapacityAsAdmin is the admin's club edit of a capacity alone, the service in its own
+// transaction as the Node test calls updateClub.
 func setCapacityAsAdmin(ctx context.Context, pool *db.Pool, clubID, capacity, adminID int) error {
 	return db.WithTx(ctx, pool, func(tx pgx.Tx) error {
-		held, ok, err := roundlock.RoundOfClub(ctx, tx, clubID)
-		if err != nil || !ok {
-			return errors.Join(err, errors.New("no such club"))
-		}
-		if _, err := tx.Exec(ctx, "UPDATE clubs SET capacity = $2 WHERE id = $1", clubID, capacity); err != nil {
-			return err
-		}
-		_, err = seat.Promote(ctx, tx, held, adminID)
+		_, _, err := club.Update(ctx, tx, clubID, club.Changes{Capacity: &capacity}, adminID)
 		return err
 	})
 }

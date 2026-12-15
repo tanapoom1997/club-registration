@@ -1,0 +1,2315 @@
+{
+  "_comment": "Answers of the Node api (Fastify 5.12, fastify-type-provider-zod 7, Zod 4.6, Node 24, NODE_ENV=production, as club_app, default queue settings) to the cases of admin_parity_test.go, captured on 2026-12-15 from a throwaway Postgres seeded with adminParitySeed (fictional data). Helmet headers, Date, Keep-Alive and Connection: keep-alive are left out (closes says whether the connection closes).",
+  "cases": [
+    {
+      "name": "list no cookie",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "HEAD list no cookie",
+      "status": 401,
+      "body": "",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list student",
+      "status": 403,
+      "body": "{\"code\":\"forbidden\",\"message\":\"Not allowed\"}",
+      "headers": ["content-length: 44", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list must-change student",
+      "status": 403,
+      "body": "{\"code\":\"password_change_required\",\"message\":\"Password must be changed first\"}",
+      "headers": ["content-length: 78", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list must-change admin",
+      "status": 403,
+      "body": "{\"code\":\"password_change_required\",\"message\":\"Password must be changed first\"}",
+      "headers": ["content-length: 78", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list student with a bad query",
+      "status": 403,
+      "body": "{\"code\":\"forbidden\",\"message\":\"Not allowed\"}",
+      "headers": ["content-length: 44", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create no cookie, bad body",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create student, bad body",
+      "status": 403,
+      "body": "{\"code\":\"forbidden\",\"message\":\"Not allowed\"}",
+      "headers": ["content-length: 44", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create no cookie, broken JSON",
+      "status": 400,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": true
+    },
+    {
+      "name": "create student, form body",
+      "status": 415,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "batch student",
+      "status": 403,
+      "body": "{\"code\":\"forbidden\",\"message\":\"Not allowed\"}",
+      "headers": ["content-length: 44", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch student, bad id and body",
+      "status": 403,
+      "body": "{\"code\":\"forbidden\",\"message\":\"Not allowed\"}",
+      "headers": ["content-length: 44", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch must-change admin",
+      "status": 403,
+      "body": "{\"code\":\"password_change_required\",\"message\":\"Password must be changed first\"}",
+      "headers": ["content-length: 78", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "delete no cookie, bad id",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "delete student",
+      "status": 403,
+      "body": "{\"code\":\"forbidden\",\"message\":\"Not allowed\"}",
+      "headers": ["content-length: 44", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs student, bad id",
+      "status": 403,
+      "body": "{\"code\":\"forbidden\",\"message\":\"Not allowed\"}",
+      "headers": ["content-length: 44", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs no cookie",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "HEAD clubs student",
+      "status": 403,
+      "body": "",
+      "headers": ["content-length: 44", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch student, bad id and body",
+      "status": 403,
+      "body": "{\"code\":\"forbidden\",\"message\":\"Not allowed\"}",
+      "headers": ["content-length: 44", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch must-change admin",
+      "status": 403,
+      "body": "{\"code\":\"password_change_required\",\"message\":\"Password must be changed first\"}",
+      "headers": ["content-length: 78", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch no cookie",
+      "status": 401,
+      "body": "{\"code\":\"unauthorized\",\"message\":\"Authentication required\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list all",
+      "status": 200,
+      "body": "{\"rounds\":[{\"id\":6,\"term\":\"ap-9\",\"grade\":1,\"opensAt\":\"2000-03-01T00:00:00.000Z\",\"closesAt\":\"2000-04-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"closed\",\"clubCount\":1,\"totalCapacity\":3,\"totalRegistered\":1,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":11},{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10},{\"id\":2,\"term\":\"ap-1\",\"grade\":2,\"opensAt\":\"2099-01-01T00:00:00.000Z\",\"closesAt\":\"2099-02-01T00:00:00.123Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":4,\"term\":\"ap-1\",\"grade\":3,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":5,\"term\":\"ap-1\",\"grade\":4,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":3,\"term\":\"ap-0\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2000-02-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"closed\",\"clubCount\":1,\"totalCapacity\":1,\"totalRegistered\":1,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12}]}",
+      "headers": ["content-length: 1635", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "HEAD list all",
+      "status": 200,
+      "body": "",
+      "headers": ["content-length: 1635", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?term=ap-1",
+      "status": 200,
+      "body": "{\"rounds\":[{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10},{\"id\":2,\"term\":\"ap-1\",\"grade\":2,\"opensAt\":\"2099-01-01T00:00:00.000Z\",\"closesAt\":\"2099-02-01T00:00:00.123Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":4,\"term\":\"ap-1\",\"grade\":3,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":5,\"term\":\"ap-1\",\"grade\":4,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1}]}",
+      "headers": ["content-length: 1091", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?term=ap-0",
+      "status": 200,
+      "body": "{\"rounds\":[{\"id\":3,\"term\":\"ap-0\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2000-02-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"closed\",\"clubCount\":1,\"totalCapacity\":1,\"totalRegistered\":1,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12}]}",
+      "headers": ["content-length: 284", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?term=nothing",
+      "status": 200,
+      "body": "{\"rounds\":[]}",
+      "headers": ["content-length: 13", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?term=",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?term",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?term=ap-1\u0026term=ap-0",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?term=%20ap-1%20",
+      "status": 200,
+      "body": "{\"rounds\":[{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10},{\"id\":2,\"term\":\"ap-1\",\"grade\":2,\"opensAt\":\"2099-01-01T00:00:00.000Z\",\"closesAt\":\"2099-02-01T00:00:00.123Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":4,\"term\":\"ap-1\",\"grade\":3,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":5,\"term\":\"ap-1\",\"grade\":4,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1}]}",
+      "headers": ["content-length: 1091", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?term=+ap-1+",
+      "status": 200,
+      "body": "{\"rounds\":[{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10},{\"id\":2,\"term\":\"ap-1\",\"grade\":2,\"opensAt\":\"2099-01-01T00:00:00.000Z\",\"closesAt\":\"2099-02-01T00:00:00.123Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":4,\"term\":\"ap-1\",\"grade\":3,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":5,\"term\":\"ap-1\",\"grade\":4,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1}]}",
+      "headers": ["content-length: 1091", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?Term=ap-1",
+      "status": 200,
+      "body": "{\"rounds\":[{\"id\":6,\"term\":\"ap-9\",\"grade\":1,\"opensAt\":\"2000-03-01T00:00:00.000Z\",\"closesAt\":\"2000-04-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"closed\",\"clubCount\":1,\"totalCapacity\":3,\"totalRegistered\":1,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":11},{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10},{\"id\":2,\"term\":\"ap-1\",\"grade\":2,\"opensAt\":\"2099-01-01T00:00:00.000Z\",\"closesAt\":\"2099-02-01T00:00:00.123Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":4,\"term\":\"ap-1\",\"grade\":3,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":5,\"term\":\"ap-1\",\"grade\":4,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":3,\"term\":\"ap-0\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2000-02-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"closed\",\"clubCount\":1,\"totalCapacity\":1,\"totalRegistered\":1,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12}]}",
+      "headers": ["content-length: 1635", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?foo=1",
+      "status": 200,
+      "body": "{\"rounds\":[{\"id\":6,\"term\":\"ap-9\",\"grade\":1,\"opensAt\":\"2000-03-01T00:00:00.000Z\",\"closesAt\":\"2000-04-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"closed\",\"clubCount\":1,\"totalCapacity\":3,\"totalRegistered\":1,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":11},{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10},{\"id\":2,\"term\":\"ap-1\",\"grade\":2,\"opensAt\":\"2099-01-01T00:00:00.000Z\",\"closesAt\":\"2099-02-01T00:00:00.123Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":4,\"term\":\"ap-1\",\"grade\":3,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":5,\"term\":\"ap-1\",\"grade\":4,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":3,\"term\":\"ap-0\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2000-02-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"closed\",\"clubCount\":1,\"totalCapacity\":1,\"totalRegistered\":1,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12}]}",
+      "headers": ["content-length: 1635", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?term=ap-1\u0026foo",
+      "status": 200,
+      "body": "{\"rounds\":[{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10},{\"id\":2,\"term\":\"ap-1\",\"grade\":2,\"opensAt\":\"2099-01-01T00:00:00.000Z\",\"closesAt\":\"2099-02-01T00:00:00.123Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":4,\"term\":\"ap-1\",\"grade\":3,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":5,\"term\":\"ap-1\",\"grade\":4,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1}]}",
+      "headers": ["content-length: 1091", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?term=%zz",
+      "status": 200,
+      "body": "{\"rounds\":[]}",
+      "headers": ["content-length: 13", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?term=%E0%A4",
+      "status": 200,
+      "body": "{\"rounds\":[]}",
+      "headers": ["content-length: 13", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?term=ap%2D1",
+      "status": 200,
+      "body": "{\"rounds\":[{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10},{\"id\":2,\"term\":\"ap-1\",\"grade\":2,\"opensAt\":\"2099-01-01T00:00:00.000Z\",\"closesAt\":\"2099-02-01T00:00:00.123Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":4,\"term\":\"ap-1\",\"grade\":3,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":5,\"term\":\"ap-1\",\"grade\":4,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1}]}",
+      "headers": ["content-length: 1091", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?te%72m=ap-1",
+      "status": 200,
+      "body": "{\"rounds\":[{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10},{\"id\":2,\"term\":\"ap-1\",\"grade\":2,\"opensAt\":\"2099-01-01T00:00:00.000Z\",\"closesAt\":\"2099-02-01T00:00:00.123Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":4,\"term\":\"ap-1\",\"grade\":3,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":5,\"term\":\"ap-1\",\"grade\":4,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1}]}",
+      "headers": ["content-length: 1091", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?\u0026",
+      "status": 200,
+      "body": "{\"rounds\":[{\"id\":6,\"term\":\"ap-9\",\"grade\":1,\"opensAt\":\"2000-03-01T00:00:00.000Z\",\"closesAt\":\"2000-04-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"closed\",\"clubCount\":1,\"totalCapacity\":3,\"totalRegistered\":1,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":11},{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10},{\"id\":2,\"term\":\"ap-1\",\"grade\":2,\"opensAt\":\"2099-01-01T00:00:00.000Z\",\"closesAt\":\"2099-02-01T00:00:00.123Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":4,\"term\":\"ap-1\",\"grade\":3,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":5,\"term\":\"ap-1\",\"grade\":4,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":3,\"term\":\"ap-0\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2000-02-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"closed\",\"clubCount\":1,\"totalCapacity\":1,\"totalRegistered\":1,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12}]}",
+      "headers": ["content-length: 1635", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?=",
+      "status": 200,
+      "body": "{\"rounds\":[{\"id\":6,\"term\":\"ap-9\",\"grade\":1,\"opensAt\":\"2000-03-01T00:00:00.000Z\",\"closesAt\":\"2000-04-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"closed\",\"clubCount\":1,\"totalCapacity\":3,\"totalRegistered\":1,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":11},{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10},{\"id\":2,\"term\":\"ap-1\",\"grade\":2,\"opensAt\":\"2099-01-01T00:00:00.000Z\",\"closesAt\":\"2099-02-01T00:00:00.123Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":4,\"term\":\"ap-1\",\"grade\":3,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":5,\"term\":\"ap-1\",\"grade\":4,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":3,\"term\":\"ap-0\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2000-02-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"closed\",\"clubCount\":1,\"totalCapacity\":1,\"totalRegistered\":1,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12}]}",
+      "headers": ["content-length: 1635", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?term=ap-1=x",
+      "status": 200,
+      "body": "{\"rounds\":[]}",
+      "headers": ["content-length: 13", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?term=%",
+      "status": 200,
+      "body": "{\"rounds\":[]}",
+      "headers": ["content-length: 13", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?term=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": 200,
+      "body": "{\"rounds\":[]}",
+      "headers": ["content-length: 13", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?term=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?term=%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80",
+      "status": 200,
+      "body": "{\"rounds\":[]}",
+      "headers": ["content-length: 13", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?term=%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?term=%00",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?term=a%0Ab",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?term=a%C2%85b",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?term=%E2%80%A8ap-1%E2%80%A9",
+      "status": 200,
+      "body": "{\"rounds\":[{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10},{\"id\":2,\"term\":\"ap-1\",\"grade\":2,\"opensAt\":\"2099-01-01T00:00:00.000Z\",\"closesAt\":\"2099-02-01T00:00:00.123Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":4,\"term\":\"ap-1\",\"grade\":3,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":5,\"term\":\"ap-1\",\"grade\":4,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1}]}",
+      "headers": ["content-length: 1091", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?term=%EF%BB%BFap-1",
+      "status": 200,
+      "body": "{\"rounds\":[{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10},{\"id\":2,\"term\":\"ap-1\",\"grade\":2,\"opensAt\":\"2099-01-01T00:00:00.000Z\",\"closesAt\":\"2099-02-01T00:00:00.123Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":4,\"term\":\"ap-1\",\"grade\":3,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":5,\"term\":\"ap-1\",\"grade\":4,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1}]}",
+      "headers": ["content-length: 1091", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?term=%C2%A0ap-1",
+      "status": 200,
+      "body": "{\"rounds\":[{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10},{\"id\":2,\"term\":\"ap-1\",\"grade\":2,\"opensAt\":\"2099-01-01T00:00:00.000Z\",\"closesAt\":\"2099-02-01T00:00:00.123Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":4,\"term\":\"ap-1\",\"grade\":3,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":5,\"term\":\"ap-1\",\"grade\":4,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1}]}",
+      "headers": ["content-length: 1091", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list query ?term=a%09b",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create, Thai time",
+      "status": 201,
+      "body": "{\"round\":{\"id\":7,\"term\":\"ap-new\",\"grade\":3,\"opensAt\":\"2030-06-01T01:00:00.000Z\",\"closesAt\":\"2030-06-01T09:00:00.000Z\",\"maxActive\":120,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0}}",
+      "headers": ["content-length: 283", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create again: round_exists",
+      "status": 409,
+      "body": "{\"code\":\"round_exists\",\"message\":\"A round for this term and grade already exists\"}",
+      "headers": ["content-length: 82", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create without a queue",
+      "status": 201,
+      "body": "{\"round\":{\"id\":9,\"term\":\"ap-new\",\"grade\":4,\"opensAt\":\"2030-06-01T01:00:00.000Z\",\"closesAt\":\"2030-06-01T09:00:00.000Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1}}",
+      "headers": ["content-length: 284", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create with microseconds",
+      "status": 201,
+      "body": "{\"round\":{\"id\":10,\"term\":\"ap-new\",\"grade\":5,\"opensAt\":\"2030-06-01T01:00:00.123Z\",\"closesAt\":\"2030-06-01T09:00:01.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0}}",
+      "headers": ["content-length: 282", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create padded term",
+      "status": 201,
+      "body": "{\"round\":{\"id\":11,\"term\":\"ap-pad\",\"grade\":1,\"opensAt\":\"2030-06-01T01:00:00.000Z\",\"closesAt\":\"2030-06-01T09:00:00.000Z\",\"maxActive\":10000,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12}}",
+      "headers": ["content-length: 288", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create term of 32 emoji",
+      "status": 201,
+      "body": "{\"round\":{\"id\":12,\"term\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"grade\":1,\"opensAt\":\"2030-06-01T01:00:00.000Z\",\"closesAt\":\"2030-06-01T09:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12}}",
+      "headers": ["content-length: 406", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create term with no-break spaces around",
+      "status": 201,
+      "body": "{\"round\":{\"id\":13,\"term\":\"ap-nbsp\",\"grade\":1,\"opensAt\":\"2030-06-01T01:00:00.000Z\",\"closesAt\":\"2030-06-01T09:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12}}",
+      "headers": ["content-length: 285", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create grade 1.0, maxActive 1e0",
+      "status": 201,
+      "body": "{\"round\":{\"id\":14,\"term\":\"ap-num\",\"grade\":1,\"opensAt\":\"2030-06-01T01:00:00.000Z\",\"closesAt\":\"2030-06-01T09:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12}}",
+      "headers": ["content-length: 284", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create grade 6.000000000000001",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create at the earliest instant",
+      "status": 201,
+      "body": "{\"round\":{\"id\":15,\"term\":\"ap-min\",\"grade\":1,\"opensAt\":\"1999-12-31T17:00:00.000Z\",\"closesAt\":\"1999-12-31T17:00:00.001Z\",\"maxActive\":1,\"status\":\"closed\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12}}",
+      "headers": ["content-length: 282", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create at the latest instant",
+      "status": 201,
+      "body": "{\"round\":{\"id\":16,\"term\":\"ap-max\",\"grade\":1,\"opensAt\":\"2099-12-31T16:59:59.998Z\",\"closesAt\":\"2099-12-31T17:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12}}",
+      "headers": ["content-length: 284", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create with offsets -00:00 and +23:59",
+      "status": 500,
+      "body": "{\"code\":\"internal_error\",\"message\":\"Internal server error\"}",
+      "headers": ["content-length: 59", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create on 29 February 2032",
+      "status": 201,
+      "body": "{\"round\":{\"id\":17,\"term\":\"ap-leap\",\"grade\":1,\"opensAt\":\"2032-02-29T00:00:00.000Z\",\"closesAt\":\"2032-03-01T00:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12}}",
+      "headers": ["content-length: 285", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create with charset",
+      "status": 201,
+      "body": "{\"round\":{\"id\":18,\"term\":\"ap-charset\",\"grade\":1,\"opensAt\":\"2030-06-01T00:00:00.000Z\",\"closesAt\":\"2030-06-02T00:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12}}",
+      "headers": ["content-length: 288", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create with a BOM",
+      "status": 201,
+      "body": "{\"round\":{\"id\":19,\"term\":\"ap-bom\",\"grade\":1,\"opensAt\":\"2030-06-01T00:00:00.000Z\",\"closesAt\":\"2030-06-02T00:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12}}",
+      "headers": ["content-length: 284", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: closesAt equal to opensAt",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: closesAt before opensAt",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: equal at the millisecond",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: no timezone",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: a lower-case t",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: a lower-case z",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: a Buddhist year",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: just before 2000 in Thailand",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: 2100 in Thailand",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: 2100 by the offset",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: an offset of 24 hours",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: an offset without a colon",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: an offset of hours only",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: 29 February 2030",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: 31 April",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: hour 24",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: a leap second",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: no seconds",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: a point without digits",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: a comma for the fraction",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: a space for T",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: one-digit month",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: a date only",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: padded with spaces",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: a five-digit year",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: a fraction past the latest instant",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: the earliest instant less a fraction",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: opensAt a number",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: opensAt null",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: grade 0",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: grade 7",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: grade 1.5",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: grade \"1\"",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: grade null",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: grade true",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: grade -1",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: grade 1e400",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: grade [1]",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: grade -0",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: maxActive 0",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: maxActive 10001",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: maxActive 1.5",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: maxActive \"5\"",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: maxActive -0",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: maxActive true",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: maxActive -1",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: maxActive 1e400",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: maxActive 1e-400",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: no maxActive",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: no grade",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: no term",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: term empty",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: term blank",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: term 33 characters",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: term 33 emoji",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: term a bell",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: term a next line",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: term a tab inside",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: term a number",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: term null",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: term an array",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: an extra field",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: a key in the wrong case",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: __proto__",
+      "status": 400,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": true
+    },
+    {
+      "name": "create refused: constructor.prototype",
+      "status": 400,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": true
+    },
+    {
+      "name": "create refused: constructor",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: an array",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: null",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: a string",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: a number",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: broken JSON",
+      "status": 400,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": true
+    },
+    {
+      "name": "create refused: JSON after JSON",
+      "status": 400,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": true
+    },
+    {
+      "name": "create refused: an empty object",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: no body",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: text/plain",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "create refused: a form",
+      "status": 415,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "PUT rounds",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Route not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "POST rounds with a slash",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Route not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "POST round path",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Route not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "GET round path",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Route not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list after the creates",
+      "status": 200,
+      "body": "{\"rounds\":[{\"id\":12,\"term\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"grade\":1,\"opensAt\":\"2030-06-01T01:00:00.000Z\",\"closesAt\":\"2030-06-01T09:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":11,\"term\":\"ap-pad\",\"grade\":1,\"opensAt\":\"2030-06-01T01:00:00.000Z\",\"closesAt\":\"2030-06-01T09:00:00.000Z\",\"maxActive\":10000,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":14,\"term\":\"ap-num\",\"grade\":1,\"opensAt\":\"2030-06-01T01:00:00.000Z\",\"closesAt\":\"2030-06-01T09:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":7,\"term\":\"ap-new\",\"grade\":3,\"opensAt\":\"2030-06-01T01:00:00.000Z\",\"closesAt\":\"2030-06-01T09:00:00.000Z\",\"maxActive\":120,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":9,\"term\":\"ap-new\",\"grade\":4,\"opensAt\":\"2030-06-01T01:00:00.000Z\",\"closesAt\":\"2030-06-01T09:00:00.000Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":10,\"term\":\"ap-new\",\"grade\":5,\"opensAt\":\"2030-06-01T01:00:00.123Z\",\"closesAt\":\"2030-06-01T09:00:01.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":13,\"term\":\"ap-nbsp\",\"grade\":1,\"opensAt\":\"2030-06-01T01:00:00.000Z\",\"closesAt\":\"2030-06-01T09:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":15,\"term\":\"ap-min\",\"grade\":1,\"opensAt\":\"1999-12-31T17:00:00.000Z\",\"closesAt\":\"1999-12-31T17:00:00.001Z\",\"maxActive\":1,\"status\":\"closed\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":16,\"term\":\"ap-max\",\"grade\":1,\"opensAt\":\"2099-12-31T16:59:59.998Z\",\"closesAt\":\"2099-12-31T17:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":17,\"term\":\"ap-leap\",\"grade\":1,\"opensAt\":\"2032-02-29T00:00:00.000Z\",\"closesAt\":\"2032-03-01T00:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":18,\"term\":\"ap-charset\",\"grade\":1,\"opensAt\":\"2030-06-01T00:00:00.000Z\",\"closesAt\":\"2030-06-02T00:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":19,\"term\":\"ap-bom\",\"grade\":1,\"opensAt\":\"2030-06-01T00:00:00.000Z\",\"closesAt\":\"2030-06-02T00:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":6,\"term\":\"ap-9\",\"grade\":1,\"opensAt\":\"2000-03-01T00:00:00.000Z\",\"closesAt\":\"2000-04-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"closed\",\"clubCount\":1,\"totalCapacity\":3,\"totalRegistered\":1,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":11},{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10},{\"id\":2,\"term\":\"ap-1\",\"grade\":2,\"opensAt\":\"2099-01-01T00:00:00.000Z\",\"closesAt\":\"2099-02-01T00:00:00.123Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":4,\"term\":\"ap-1\",\"grade\":3,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":5,\"term\":\"ap-1\",\"grade\":4,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":3,\"term\":\"ap-0\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2000-02-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"closed\",\"clubCount\":1,\"totalCapacity\":1,\"totalRegistered\":1,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12}]}",
+      "headers": ["content-length: 5062", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "batch",
+      "status": 201,
+      "body": "{\"rounds\":[{\"id\":20,\"term\":\"ap-2\",\"grade\":1,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":100,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":21,\"term\":\"ap-2\",\"grade\":2,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":100,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":22,\"term\":\"ap-2\",\"grade\":3,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":100,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":23,\"term\":\"ap-2\",\"grade\":4,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":100,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":24,\"term\":\"ap-2\",\"grade\":5,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":100,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":25,\"term\":\"ap-2\",\"grade\":6,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":100,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0}]}",
+      "headers": ["content-length: 1652", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "batch again: round_exists",
+      "status": 409,
+      "body": "{\"code\":\"round_exists\",\"message\":\"A round for this term and grade already exists\"}",
+      "headers": ["content-length: 82", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "batch of a term with some grades: round_exists",
+      "status": 409,
+      "body": "{\"code\":\"round_exists\",\"message\":\"A round for this term and grade already exists\"}",
+      "headers": ["content-length: 82", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "batch without a queue, padded term",
+      "status": 201,
+      "body": "{\"rounds\":[{\"id\":28,\"term\":\"ap-3\",\"grade\":1,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":29,\"term\":\"ap-3\",\"grade\":2,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":30,\"term\":\"ap-3\",\"grade\":3,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":31,\"term\":\"ap-3\",\"grade\":4,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":32,\"term\":\"ap-3\",\"grade\":5,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":33,\"term\":\"ap-3\",\"grade\":6,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0}]}",
+      "headers": ["content-length: 1658", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "batch refused: closesAt equal to opensAt",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "batch refused: a grade",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "batch refused: no maxActive",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "batch refused: empty term",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "batch refused: a Buddhist year",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "batch refused: broken JSON",
+      "status": 400,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": true
+    },
+    {
+      "name": "batch refused: no body",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "GET batch",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Route not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "PUT batch",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Route not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "PATCH batch",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "DELETE batch",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch maxActive",
+      "status": 200,
+      "body": "{\"round\":{\"id\":7,\"term\":\"ap-new\",\"grade\":3,\"opensAt\":\"2030-06-01T01:00:00.000Z\",\"closesAt\":\"2030-06-01T09:00:00.000Z\",\"maxActive\":99,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0}}",
+      "headers": ["content-length: 282", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch maxActive null",
+      "status": 200,
+      "body": "{\"round\":{\"id\":7,\"term\":\"ap-new\",\"grade\":3,\"opensAt\":\"2030-06-01T01:00:00.000Z\",\"closesAt\":\"2030-06-01T09:00:00.000Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0}}",
+      "headers": ["content-length: 284", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch maxActive 1.0",
+      "status": 200,
+      "body": "{\"round\":{\"id\":7,\"term\":\"ap-new\",\"grade\":3,\"opensAt\":\"2030-06-01T01:00:00.000Z\",\"closesAt\":\"2030-06-01T09:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0}}",
+      "headers": ["content-length: 281", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch closesAt",
+      "status": 200,
+      "body": "{\"round\":{\"id\":7,\"term\":\"ap-new\",\"grade\":3,\"opensAt\":\"2030-06-01T01:00:00.000Z\",\"closesAt\":\"2030-06-01T11:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0}}",
+      "headers": ["content-length: 281", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch the whole window",
+      "status": 200,
+      "body": "{\"round\":{\"id\":7,\"term\":\"ap-new\",\"grade\":3,\"opensAt\":\"2030-06-02T01:00:00.000Z\",\"closesAt\":\"2030-06-02T09:00:00.000Z\",\"maxActive\":5,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0}}",
+      "headers": ["content-length: 281", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch opensAt with microseconds",
+      "status": 200,
+      "body": "{\"round\":{\"id\":7,\"term\":\"ap-new\",\"grade\":3,\"opensAt\":\"2030-06-02T01:00:00.000Z\",\"closesAt\":\"2030-06-02T09:00:00.000Z\",\"maxActive\":5,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0}}",
+      "headers": ["content-length: 281", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch refused: closesAt before the stored opensAt",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"closesAt must be after opensAt\"}",
+      "headers": ["content-length: 70", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch refused: opensAt after the stored closesAt",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"closesAt must be after opensAt\"}",
+      "headers": ["content-length: 70", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch refused: closesAt at the stored opensAt, within the millisecond",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"closesAt must be after opensAt\"}",
+      "headers": ["content-length: 70", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch refused: both, closesAt first",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch refused: a term",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch refused: a grade",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch refused: nothing",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch refused: a Buddhist year",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch refused: maxActive 0",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch refused: maxActive as text",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch refused: opensAt null",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch refused: closesAt null",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch refused: a key in the wrong case",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch refused: an array",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch refused: broken JSON",
+      "status": 400,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": true
+    },
+    {
+      "name": "patch refused: no body",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch refused: text/plain",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch unknown round",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Round not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch the largest id",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Round not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id abc",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id 0",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id -1",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id 1.5",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id 2147483648",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id -0",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id Infinity",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id 1e400",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id %20",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id 0x",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id 1_0",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id NaN",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id 99999999999",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id 01",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10}}",
+      "headers": ["content-length: 279", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id 1.0",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10}}",
+      "headers": ["content-length: 279", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id 1e0",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10}}",
+      "headers": ["content-length: 279", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id %201",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10}}",
+      "headers": ["content-length: 279", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id 1%20",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10}}",
+      "headers": ["content-length: 279", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id 0x1",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10}}",
+      "headers": ["content-length: 279", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id 0b1",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10}}",
+      "headers": ["content-length: 279", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id 0o1",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10}}",
+      "headers": ["content-length: 279", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id +1",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10}}",
+      "headers": ["content-length: 279", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id %2B1",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10}}",
+      "headers": ["content-length: 279", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id 1.",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10}}",
+      "headers": ["content-length: 279", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id .1e1",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10}}",
+      "headers": ["content-length: 279", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id %091%0A",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10}}",
+      "headers": ["content-length: 279", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch empty id",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch a slash after the id",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Route not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch id ..",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "delete empty id",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch empty id",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list with a double slash",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Route not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch reopens a closed round and promotes",
+      "status": 200,
+      "body": "{\"round\":{\"id\":6,\"term\":\"ap-9\",\"grade\":1,\"opensAt\":\"2000-03-01T00:00:00.000Z\",\"closesAt\":\"2099-06-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":1,\"totalCapacity\":3,\"totalRegistered\":3,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":9}}",
+      "headers": ["content-length: 278", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch refused: reopening with a moved student",
+      "status": 409,
+      "body": "{\"code\":\"round_students_moved\",\"message\":\"Students of this round have moved to another grade since it closed, so it cannot be reopened\"}",
+      "headers": ["content-length: 136", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch a closed round that stays closed",
+      "status": 200,
+      "body": "{\"round\":{\"id\":3,\"term\":\"ap-0\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2000-02-01T00:00:00.000Z\",\"maxActive\":5,\"status\":\"closed\",\"clubCount\":1,\"totalCapacity\":1,\"totalRegistered\":1,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12}}",
+      "headers": ["content-length: 279", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "patch round 2 back on a queue",
+      "status": 200,
+      "body": "{\"round\":{\"id\":2,\"term\":\"ap-1\",\"grade\":2,\"opensAt\":\"2099-01-01T00:00:00.000Z\",\"closesAt\":\"2099-02-01T00:00:00.123Z\",\"maxActive\":30,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1}}",
+      "headers": ["content-length: 280", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "delete an empty round",
+      "status": 204,
+      "body": "",
+      "headers": [],
+      "closes": false
+    },
+    {
+      "name": "delete it again",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Round not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "delete refused: clubs attached",
+      "status": 409,
+      "body": "{\"code\":\"round_not_empty\",\"message\":\"Round still has clubs, registration data or queue tickets attached\"}",
+      "headers": ["content-length: 105", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "delete refused: only a queue ticket",
+      "status": 409,
+      "body": "{\"code\":\"round_not_empty\",\"message\":\"Round still has clubs, registration data or queue tickets attached\"}",
+      "headers": ["content-length: 105", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "delete unknown",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Round not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "delete id abc",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "delete id 0",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "delete with a JSON body",
+      "status": 204,
+      "body": "",
+      "headers": [],
+      "closes": false
+    },
+    {
+      "name": "delete with a text body",
+      "status": 204,
+      "body": "",
+      "headers": [],
+      "closes": false
+    },
+    {
+      "name": "delete with broken JSON",
+      "status": 400,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": true
+    },
+    {
+      "name": "delete with a form body",
+      "status": 415,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "delete with a query",
+      "status": 204,
+      "body": "",
+      "headers": [],
+      "closes": false
+    },
+    {
+      "name": "list after the deletes",
+      "status": 200,
+      "body": "{\"rounds\":[{\"id\":12,\"term\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"grade\":1,\"opensAt\":\"2030-06-01T01:00:00.000Z\",\"closesAt\":\"2030-06-01T09:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":11,\"term\":\"ap-pad\",\"grade\":1,\"opensAt\":\"2030-06-01T01:00:00.000Z\",\"closesAt\":\"2030-06-01T09:00:00.000Z\",\"maxActive\":10000,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":7,\"term\":\"ap-new\",\"grade\":3,\"opensAt\":\"2030-06-02T01:00:00.000Z\",\"closesAt\":\"2030-06-02T09:00:00.000Z\",\"maxActive\":5,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":9,\"term\":\"ap-new\",\"grade\":4,\"opensAt\":\"2030-06-01T01:00:00.000Z\",\"closesAt\":\"2030-06-01T09:00:00.000Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":10,\"term\":\"ap-new\",\"grade\":5,\"opensAt\":\"2030-06-01T01:00:00.123Z\",\"closesAt\":\"2030-06-01T09:00:01.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":16,\"term\":\"ap-max\",\"grade\":1,\"opensAt\":\"2099-12-31T16:59:59.998Z\",\"closesAt\":\"2099-12-31T17:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":17,\"term\":\"ap-leap\",\"grade\":1,\"opensAt\":\"2032-02-29T00:00:00.000Z\",\"closesAt\":\"2032-03-01T00:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":18,\"term\":\"ap-charset\",\"grade\":1,\"opensAt\":\"2030-06-01T00:00:00.000Z\",\"closesAt\":\"2030-06-02T00:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":19,\"term\":\"ap-bom\",\"grade\":1,\"opensAt\":\"2030-06-01T00:00:00.000Z\",\"closesAt\":\"2030-06-02T00:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":6,\"term\":\"ap-9\",\"grade\":1,\"opensAt\":\"2000-03-01T00:00:00.000Z\",\"closesAt\":\"2099-06-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":1,\"totalCapacity\":3,\"totalRegistered\":3,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":9},{\"id\":28,\"term\":\"ap-3\",\"grade\":1,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":29,\"term\":\"ap-3\",\"grade\":2,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":30,\"term\":\"ap-3\",\"grade\":3,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":31,\"term\":\"ap-3\",\"grade\":4,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":32,\"term\":\"ap-3\",\"grade\":5,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":33,\"term\":\"ap-3\",\"grade\":6,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":20,\"term\":\"ap-2\",\"grade\":1,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":100,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":21,\"term\":\"ap-2\",\"grade\":2,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":100,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":22,\"term\":\"ap-2\",\"grade\":3,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":100,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":23,\"term\":\"ap-2\",\"grade\":4,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":100,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":24,\"term\":\"ap-2\",\"grade\":5,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":100,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":25,\"term\":\"ap-2\",\"grade\":6,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":100,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10},{\"id\":2,\"term\":\"ap-1\",\"grade\":2,\"opensAt\":\"2099-01-01T00:00:00.000Z\",\"closesAt\":\"2099-02-01T00:00:00.123Z\",\"maxActive\":30,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":5,\"term\":\"ap-1\",\"grade\":4,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":3,\"term\":\"ap-0\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2000-02-01T00:00:00.000Z\",\"maxActive\":5,\"status\":\"closed\",\"clubCount\":1,\"totalCapacity\":1,\"totalRegistered\":1,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12}]}",
+      "headers": ["content-length: 7247", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs of round 1",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10},\"clubs\":[{\"id\":1,\"roundId\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมสมมติ หนึ่ง\",\"description\":\"บรรทัดแรก\\nบรรทัดสอง \\\"อ้าง\\\" \u003cb\u003e\u0026\u003c/b\u003e\",\"capacity\":2,\"registered\":1,\"remaining\":1,\"waitlistCount\":0,\"advisors\":[{\"id\":1,\"fullName\":\"ครูสมมติ ที่ปรึกษา\",\"phone\":\"080-000-0002\",\"email\":\"fictional.advisor@example.com\",\"lineId\":\"fictional.line\"},{\"id\":2,\"fullName\":\"ครูสมมติ คนที่สอง\",\"phone\":null,\"email\":null,\"lineId\":null}]},{\"id\":2,\"roundId\":1,\"clubCode\":\"P002\",\"name\":\"ชุมนุมสมมติ สอง\",\"description\":\"\",\"capacity\":1,\"registered\":1,\"remaining\":0,\"waitlistCount\":2,\"advisors\":[]},{\"id\":3,\"roundId\":1,\"clubCode\":\"P003\",\"name\":\"ชุมนุมสมมติ ปิด\",\"description\":\"\",\"capacity\":0,\"registered\":0,\"remaining\":0,\"waitlistCount\":0,\"advisors\":[]}]}",
+      "headers": ["content-length: 1201", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "HEAD clubs of round 1",
+      "status": 200,
+      "body": "",
+      "headers": ["content-length: 1201", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs of round 1 by 01",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10},\"clubs\":[{\"id\":1,\"roundId\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมสมมติ หนึ่ง\",\"description\":\"บรรทัดแรก\\nบรรทัดสอง \\\"อ้าง\\\" \u003cb\u003e\u0026\u003c/b\u003e\",\"capacity\":2,\"registered\":1,\"remaining\":1,\"waitlistCount\":0,\"advisors\":[{\"id\":1,\"fullName\":\"ครูสมมติ ที่ปรึกษา\",\"phone\":\"080-000-0002\",\"email\":\"fictional.advisor@example.com\",\"lineId\":\"fictional.line\"},{\"id\":2,\"fullName\":\"ครูสมมติ คนที่สอง\",\"phone\":null,\"email\":null,\"lineId\":null}]},{\"id\":2,\"roundId\":1,\"clubCode\":\"P002\",\"name\":\"ชุมนุมสมมติ สอง\",\"description\":\"\",\"capacity\":1,\"registered\":1,\"remaining\":0,\"waitlistCount\":2,\"advisors\":[]},{\"id\":3,\"roundId\":1,\"clubCode\":\"P003\",\"name\":\"ชุมนุมสมมติ ปิด\",\"description\":\"\",\"capacity\":0,\"registered\":0,\"remaining\":0,\"waitlistCount\":0,\"advisors\":[]}]}",
+      "headers": ["content-length: 1201", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs with a query",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":3,\"totalRegistered\":2,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":10},\"clubs\":[{\"id\":1,\"roundId\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมสมมติ หนึ่ง\",\"description\":\"บรรทัดแรก\\nบรรทัดสอง \\\"อ้าง\\\" \u003cb\u003e\u0026\u003c/b\u003e\",\"capacity\":2,\"registered\":1,\"remaining\":1,\"waitlistCount\":0,\"advisors\":[{\"id\":1,\"fullName\":\"ครูสมมติ ที่ปรึกษา\",\"phone\":\"080-000-0002\",\"email\":\"fictional.advisor@example.com\",\"lineId\":\"fictional.line\"},{\"id\":2,\"fullName\":\"ครูสมมติ คนที่สอง\",\"phone\":null,\"email\":null,\"lineId\":null}]},{\"id\":2,\"roundId\":1,\"clubCode\":\"P002\",\"name\":\"ชุมนุมสมมติ สอง\",\"description\":\"\",\"capacity\":1,\"registered\":1,\"remaining\":0,\"waitlistCount\":2,\"advisors\":[]},{\"id\":3,\"roundId\":1,\"clubCode\":\"P003\",\"name\":\"ชุมนุมสมมติ ปิด\",\"description\":\"\",\"capacity\":0,\"registered\":0,\"remaining\":0,\"waitlistCount\":0,\"advisors\":[]}]}",
+      "headers": ["content-length: 1201", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs of round 2",
+      "status": 200,
+      "body": "{\"round\":{\"id\":2,\"term\":\"ap-1\",\"grade\":2,\"opensAt\":\"2099-01-01T00:00:00.000Z\",\"closesAt\":\"2099-02-01T00:00:00.123Z\",\"maxActive\":30,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},\"clubs\":[]}",
+      "headers": ["content-length: 291", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs of round 3",
+      "status": 200,
+      "body": "{\"round\":{\"id\":3,\"term\":\"ap-0\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2000-02-01T00:00:00.000Z\",\"maxActive\":5,\"status\":\"closed\",\"clubCount\":1,\"totalCapacity\":1,\"totalRegistered\":1,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},\"clubs\":[{\"id\":4,\"roundId\":3,\"clubCode\":\"Z001\",\"name\":\"ชุมนุมสมมติ ปิดแล้ว\",\"description\":\"\",\"capacity\":1,\"registered\":1,\"remaining\":0,\"waitlistCount\":0,\"advisors\":[]}]}",
+      "headers": ["content-length: 484", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs of round 6",
+      "status": 200,
+      "body": "{\"round\":{\"id\":6,\"term\":\"ap-9\",\"grade\":1,\"opensAt\":\"2000-03-01T00:00:00.000Z\",\"closesAt\":\"2099-06-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":1,\"totalCapacity\":3,\"totalRegistered\":3,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":9},\"clubs\":[{\"id\":5,\"roundId\":6,\"clubCode\":\"Y001\",\"name\":\"ชุมนุมสมมติ เปิดใหม่\",\"description\":\"\",\"capacity\":3,\"registered\":3,\"remaining\":0,\"waitlistCount\":0,\"advisors\":[]}]}",
+      "headers": ["content-length: 486", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs unknown",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Round not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs id abc",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs id 0",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs id -1",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs id 99999999999",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs id 1.5",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs id %20",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs with a slash",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Route not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs empty round id",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs round id .",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs round id ..",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs of an unclean path",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Route not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "POST clubs",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Route not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch every field",
+      "status": 200,
+      "body": "{\"club\":{\"id\":1,\"roundId\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมใหม่สมมติ\",\"description\":\"รายละเอียดใหม่\",\"capacity\":40,\"registered\":1,\"remaining\":39,\"waitlistCount\":0,\"advisors\":[{\"id\":1,\"fullName\":\"ครูสมมติ ที่ปรึกษา\",\"phone\":\"080-000-0002\",\"email\":\"fictional.advisor@example.com\",\"lineId\":\"fictional.line\"},{\"id\":2,\"fullName\":\"ครูสมมติ คนที่สอง\",\"phone\":null,\"email\":null,\"lineId\":null}]}}",
+      "headers": ["content-length: 512", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch capacity",
+      "status": 200,
+      "body": "{\"club\":{\"id\":1,\"roundId\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมใหม่สมมติ\",\"description\":\"รายละเอียดใหม่\",\"capacity\":2,\"registered\":1,\"remaining\":1,\"waitlistCount\":0,\"advisors\":[{\"id\":1,\"fullName\":\"ครูสมมติ ที่ปรึกษา\",\"phone\":\"080-000-0002\",\"email\":\"fictional.advisor@example.com\",\"lineId\":\"fictional.line\"},{\"id\":2,\"fullName\":\"ครูสมมติ คนที่สอง\",\"phone\":null,\"email\":null,\"lineId\":null}]}}",
+      "headers": ["content-length: 510", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: capacity below registered",
+      "status": 409,
+      "body": "{\"code\":\"capacity_below_registered\",\"message\":\"Capacity cannot be lower than the number of students already registered\"}",
+      "headers": ["content-length: 120", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: below registered with a name",
+      "status": 409,
+      "body": "{\"code\":\"capacity_below_registered\",\"message\":\"Capacity cannot be lower than the number of students already registered\"}",
+      "headers": ["content-length: 120", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch capacity -0",
+      "status": 200,
+      "body": "{\"club\":{\"id\":3,\"roundId\":1,\"clubCode\":\"P003\",\"name\":\"ชุมนุมสมมติ ปิด\",\"description\":\"\",\"capacity\":0,\"registered\":0,\"remaining\":0,\"waitlistCount\":0,\"advisors\":[]}}",
+      "headers": ["content-length: 191", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch capacity 1e-400",
+      "status": 200,
+      "body": "{\"club\":{\"id\":3,\"roundId\":1,\"clubCode\":\"P003\",\"name\":\"ชุมนุมสมมติ ปิด\",\"description\":\"\",\"capacity\":0,\"registered\":0,\"remaining\":0,\"waitlistCount\":0,\"advisors\":[]}}",
+      "headers": ["content-length: 191", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch capacity 10000",
+      "status": 200,
+      "body": "{\"club\":{\"id\":3,\"roundId\":1,\"clubCode\":\"P003\",\"name\":\"ชุมนุมสมมติ ปิด\",\"description\":\"\",\"capacity\":10000,\"registered\":0,\"remaining\":10000,\"waitlistCount\":0,\"advisors\":[]}}",
+      "headers": ["content-length: 199", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch capacity 1.0",
+      "status": 200,
+      "body": "{\"club\":{\"id\":3,\"roundId\":1,\"clubCode\":\"P003\",\"name\":\"ชุมนุมสมมติ ปิด\",\"description\":\"\",\"capacity\":1,\"registered\":0,\"remaining\":1,\"waitlistCount\":0,\"advisors\":[]}}",
+      "headers": ["content-length: 191", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: capacity 10001",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: capacity 10.5",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: capacity \"10\"",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: capacity null",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: capacity -1",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: capacity 1e400",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: capacity true",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch raises a full club and promotes",
+      "status": 200,
+      "body": "{\"club\":{\"id\":2,\"roundId\":1,\"clubCode\":\"P002\",\"name\":\"ชุมนุมสมมติ สอง\",\"description\":\"\",\"capacity\":2,\"registered\":2,\"remaining\":0,\"waitlistCount\":1,\"advisors\":[]}}",
+      "headers": ["content-length: 191", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch the same capacity again",
+      "status": 200,
+      "body": "{\"club\":{\"id\":2,\"roundId\":1,\"clubCode\":\"P002\",\"name\":\"ชุมนุมสมมติ สอง\",\"description\":\"\",\"capacity\":2,\"registered\":2,\"remaining\":0,\"waitlistCount\":1,\"advisors\":[]}}",
+      "headers": ["content-length: 191", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch a name only",
+      "status": 200,
+      "body": "{\"club\":{\"id\":2,\"roundId\":1,\"clubCode\":\"P002\",\"name\":\"ชุมนุมสมมติ สองใหม่\",\"description\":\"\",\"capacity\":2,\"registered\":2,\"remaining\":0,\"waitlistCount\":1,\"advisors\":[]}}",
+      "headers": ["content-length: 203", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch name: 200 Thai letters",
+      "status": 200,
+      "body": "{\"club\":{\"id\":3,\"roundId\":1,\"clubCode\":\"P003\",\"name\":\"กกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกก\",\"description\":\"\",\"capacity\":1,\"registered\":0,\"remaining\":1,\"waitlistCount\":0,\"advisors\":[]}}",
+      "headers": ["content-length: 748", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch name: 200 emoji",
+      "status": 200,
+      "body": "{\"club\":{\"id\":3,\"roundId\":1,\"clubCode\":\"P003\",\"name\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"description\":\"\",\"capacity\":1,\"registered\":0,\"remaining\":1,\"waitlistCount\":0,\"advisors\":[]}}",
+      "headers": ["content-length: 948", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch name: no-break spaces",
+      "status": 200,
+      "body": "{\"club\":{\"id\":3,\"roundId\":1,\"clubCode\":\"P003\",\"name\":\"ชื่อสมมติ\",\"description\":\"\",\"capacity\":1,\"registered\":0,\"remaining\":1,\"waitlistCount\":0,\"advisors\":[]}}",
+      "headers": ["content-length: 175", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch name: a BOM",
+      "status": 200,
+      "body": "{\"club\":{\"id\":3,\"roundId\":1,\"clubCode\":\"P003\",\"name\":\"ชื่อสมมติ\",\"description\":\"\",\"capacity\":1,\"registered\":0,\"remaining\":1,\"waitlistCount\":0,\"advisors\":[]}}",
+      "headers": ["content-length: 175", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch name: line separators",
+      "status": 200,
+      "body": "{\"club\":{\"id\":3,\"roundId\":1,\"clubCode\":\"P003\",\"name\":\"ชื่อสมมติ\",\"description\":\"\",\"capacity\":1,\"registered\":0,\"remaining\":1,\"waitlistCount\":0,\"advisors\":[]}}",
+      "headers": ["content-length: 175", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch name: a lone surrogate",
+      "status": 200,
+      "body": "{\"club\":{\"id\":3,\"roundId\":1,\"clubCode\":\"P003\",\"name\":\"ชื่อ�สมมติ\",\"description\":\"\",\"capacity\":1,\"registered\":0,\"remaining\":1,\"waitlistCount\":0,\"advisors\":[]}}",
+      "headers": ["content-length: 178", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch name: markup",
+      "status": 200,
+      "body": "{\"club\":{\"id\":3,\"roundId\":1,\"clubCode\":\"P003\",\"name\":\"\u003cb\u003eชื่อ\u003c/b\u003e \u0026 \\\"อ้าง\\\"\",\"description\":\"\",\"capacity\":1,\"registered\":0,\"remaining\":1,\"waitlistCount\":0,\"advisors\":[]}}",
+      "headers": ["content-length: 186", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch name: padded with new lines",
+      "status": 200,
+      "body": "{\"club\":{\"id\":3,\"roundId\":1,\"clubCode\":\"P003\",\"name\":\"ชื่อสมมติ\",\"description\":\"\",\"capacity\":1,\"registered\":0,\"remaining\":1,\"waitlistCount\":0,\"advisors\":[]}}",
+      "headers": ["content-length: 175", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: name blank",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: name empty",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: name 201 Thai letters",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: name 201 emoji",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: name a bell",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: name a tab inside",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: name a new line inside",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: name a next line",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: name null",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: name a number",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: name NUL",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch description: empty",
+      "status": 200,
+      "body": "{\"club\":{\"id\":3,\"roundId\":1,\"clubCode\":\"P003\",\"name\":\"ชื่อสมมติ\",\"description\":\"\",\"capacity\":1,\"registered\":0,\"remaining\":1,\"waitlistCount\":0,\"advisors\":[]}}",
+      "headers": ["content-length: 175", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch description: blank",
+      "status": 200,
+      "body": "{\"club\":{\"id\":3,\"roundId\":1,\"clubCode\":\"P003\",\"name\":\"ชื่อสมมติ\",\"description\":\"\",\"capacity\":1,\"registered\":0,\"remaining\":1,\"waitlistCount\":0,\"advisors\":[]}}",
+      "headers": ["content-length: 175", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch description: line breaks and tabs",
+      "status": 200,
+      "body": "{\"club\":{\"id\":3,\"roundId\":1,\"clubCode\":\"P003\",\"name\":\"ชื่อสมมติ\",\"description\":\"บรรทัด\\nสอง\\tแท็บ\\r\\nสาม\",\"capacity\":1,\"registered\":0,\"remaining\":1,\"waitlistCount\":0,\"advisors\":[]}}",
+      "headers": ["content-length: 231", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch description: 2000 Thai letters",
+      "status": 200,
+      "body": "{\"club\":{\"id\":3,\"roundId\":1,\"clubCode\":\"P003\",\"name\":\"ชื่อสมมติ\",\"description\":\"กกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกก\",\"capacity\":1,\"registered\":0,\"remaining\":1,\"waitlistCount\":0,\"advisors\":[]}}",
+      "headers": ["content-length: 6175", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch description: 2000 emoji",
+      "status": 200,
+      "body": "{\"club\":{\"id\":3,\"roundId\":1,\"clubCode\":\"P003\",\"name\":\"ชื่อสมมติ\",\"description\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"capacity\":1,\"registered\":0,\"remaining\":1,\"waitlistCount\":0,\"advisors\":[]}}",
+      "headers": ["content-length: 8175", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: description 2001 Thai letters",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: description NUL",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: description a bell",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: description a vertical tab",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: description a next line",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: description null",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: description a number",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: nothing",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: a club code",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: registered",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: a round id",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: a key in the wrong case",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: __proto__",
+      "status": 400,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": true
+    },
+    {
+      "name": "club patch refused: an array",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: null",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: broken JSON",
+      "status": 400,
+      "body": "{\"code\":\"bad_request\",\"message\":\"Invalid request\"}",
+      "headers": ["content-length: 50", "content-type: application/json; charset=utf-8"],
+      "closes": true
+    },
+    {
+      "name": "club patch refused: no body",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch refused: text/plain",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch unknown",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Club not found\"}",
+      "headers": ["content-length: 47", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch id abc",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch id 0",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch id -1",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch id 1.5",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch id 2147483648",
+      "status": 400,
+      "body": "{\"code\":\"validation_error\",\"message\":\"Request failed validation\"}",
+      "headers": ["content-length: 65", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch id 1.0",
+      "status": 200,
+      "body": "{\"club\":{\"id\":1,\"roundId\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมใหม่สมมติ\",\"description\":\"รายละเอียดใหม่\",\"capacity\":3,\"registered\":1,\"remaining\":2,\"waitlistCount\":0,\"advisors\":[{\"id\":1,\"fullName\":\"ครูสมมติ ที่ปรึกษา\",\"phone\":\"080-000-0002\",\"email\":\"fictional.advisor@example.com\",\"lineId\":\"fictional.line\"},{\"id\":2,\"fullName\":\"ครูสมมติ คนที่สอง\",\"phone\":null,\"email\":null,\"lineId\":null}]}}",
+      "headers": ["content-length: 510", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "club patch id %201",
+      "status": 200,
+      "body": "{\"club\":{\"id\":1,\"roundId\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมใหม่สมมติ\",\"description\":\"รายละเอียดใหม่\",\"capacity\":3,\"registered\":1,\"remaining\":2,\"waitlistCount\":0,\"advisors\":[{\"id\":1,\"fullName\":\"ครูสมมติ ที่ปรึกษา\",\"phone\":\"080-000-0002\",\"email\":\"fictional.advisor@example.com\",\"lineId\":\"fictional.line\"},{\"id\":2,\"fullName\":\"ครูสมมติ คนที่สอง\",\"phone\":null,\"email\":null,\"lineId\":null}]}}",
+      "headers": ["content-length: 510", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "GET club",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Route not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "PUT club",
+      "status": 404,
+      "body": "{\"code\":\"not_found\",\"message\":\"Route not found\"}",
+      "headers": ["content-length: 48", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "clubs of round 1 after the edits",
+      "status": 200,
+      "body": "{\"round\":{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":6,\"totalRegistered\":3,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":9},\"clubs\":[{\"id\":1,\"roundId\":1,\"clubCode\":\"P001\",\"name\":\"ชุมนุมใหม่สมมติ\",\"description\":\"รายละเอียดใหม่\",\"capacity\":3,\"registered\":1,\"remaining\":2,\"waitlistCount\":0,\"advisors\":[{\"id\":1,\"fullName\":\"ครูสมมติ ที่ปรึกษา\",\"phone\":\"080-000-0002\",\"email\":\"fictional.advisor@example.com\",\"lineId\":\"fictional.line\"},{\"id\":2,\"fullName\":\"ครูสมมติ คนที่สอง\",\"phone\":null,\"email\":null,\"lineId\":null}]},{\"id\":2,\"roundId\":1,\"clubCode\":\"P002\",\"name\":\"ชุมนุมสมมติ สองใหม่\",\"description\":\"\",\"capacity\":2,\"registered\":2,\"remaining\":0,\"waitlistCount\":1,\"advisors\":[]},{\"id\":3,\"roundId\":1,\"clubCode\":\"P003\",\"name\":\"ชื่อสมมติ\",\"description\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"capacity\":1,\"registered\":0,\"remaining\":1,\"waitlistCount\":0,\"advisors\":[]}]}",
+      "headers": ["content-length: 9152", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    },
+    {
+      "name": "list at the end",
+      "status": 200,
+      "body": "{\"rounds\":[{\"id\":12,\"term\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"grade\":1,\"opensAt\":\"2030-06-01T01:00:00.000Z\",\"closesAt\":\"2030-06-01T09:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":11,\"term\":\"ap-pad\",\"grade\":1,\"opensAt\":\"2030-06-01T01:00:00.000Z\",\"closesAt\":\"2030-06-01T09:00:00.000Z\",\"maxActive\":10000,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":7,\"term\":\"ap-new\",\"grade\":3,\"opensAt\":\"2030-06-02T01:00:00.000Z\",\"closesAt\":\"2030-06-02T09:00:00.000Z\",\"maxActive\":5,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":9,\"term\":\"ap-new\",\"grade\":4,\"opensAt\":\"2030-06-01T01:00:00.000Z\",\"closesAt\":\"2030-06-01T09:00:00.000Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":10,\"term\":\"ap-new\",\"grade\":5,\"opensAt\":\"2030-06-01T01:00:00.123Z\",\"closesAt\":\"2030-06-01T09:00:01.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":16,\"term\":\"ap-max\",\"grade\":1,\"opensAt\":\"2099-12-31T16:59:59.998Z\",\"closesAt\":\"2099-12-31T17:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":17,\"term\":\"ap-leap\",\"grade\":1,\"opensAt\":\"2032-02-29T00:00:00.000Z\",\"closesAt\":\"2032-03-01T00:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":18,\"term\":\"ap-charset\",\"grade\":1,\"opensAt\":\"2030-06-01T00:00:00.000Z\",\"closesAt\":\"2030-06-02T00:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":19,\"term\":\"ap-bom\",\"grade\":1,\"opensAt\":\"2030-06-01T00:00:00.000Z\",\"closesAt\":\"2030-06-02T00:00:00.000Z\",\"maxActive\":1,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":6,\"term\":\"ap-9\",\"grade\":1,\"opensAt\":\"2000-03-01T00:00:00.000Z\",\"closesAt\":\"2099-06-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":1,\"totalCapacity\":3,\"totalRegistered\":3,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":9},{\"id\":28,\"term\":\"ap-3\",\"grade\":1,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":29,\"term\":\"ap-3\",\"grade\":2,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":30,\"term\":\"ap-3\",\"grade\":3,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":31,\"term\":\"ap-3\",\"grade\":4,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":32,\"term\":\"ap-3\",\"grade\":5,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":33,\"term\":\"ap-3\",\"grade\":6,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":null,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":20,\"term\":\"ap-2\",\"grade\":1,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":100,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12},{\"id\":21,\"term\":\"ap-2\",\"grade\":2,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":100,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":22,\"term\":\"ap-2\",\"grade\":3,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":100,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":23,\"term\":\"ap-2\",\"grade\":4,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":100,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":24,\"term\":\"ap-2\",\"grade\":5,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":100,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":25,\"term\":\"ap-2\",\"grade\":6,\"opensAt\":\"2030-07-01T01:00:00.000Z\",\"closesAt\":\"2030-07-01T09:00:00.500Z\",\"maxActive\":100,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":0,\"studentsWithoutClub\":0},{\"id\":1,\"term\":\"ap-1\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":3,\"totalCapacity\":6,\"totalRegistered\":3,\"queueWaiting\":1,\"queueAdmitted\":1,\"studentCount\":12,\"studentsWithoutClub\":9},{\"id\":2,\"term\":\"ap-1\",\"grade\":2,\"opensAt\":\"2099-01-01T00:00:00.000Z\",\"closesAt\":\"2099-02-01T00:00:00.123Z\",\"maxActive\":30,\"status\":\"upcoming\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":5,\"term\":\"ap-1\",\"grade\":4,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2099-01-01T00:00:00.000Z\",\"maxActive\":150,\"status\":\"open\",\"clubCount\":0,\"totalCapacity\":0,\"totalRegistered\":0,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":1,\"studentsWithoutClub\":1},{\"id\":3,\"term\":\"ap-0\",\"grade\":1,\"opensAt\":\"2000-01-01T00:00:00.000Z\",\"closesAt\":\"2000-02-01T00:00:00.000Z\",\"maxActive\":5,\"status\":\"closed\",\"clubCount\":1,\"totalCapacity\":1,\"totalRegistered\":1,\"queueWaiting\":0,\"queueAdmitted\":0,\"studentCount\":12,\"studentsWithoutClub\":12}]}",
+      "headers": ["content-length: 7246", "content-type: application/json; charset=utf-8"],
+      "closes": false
+    }
+  ]
+}

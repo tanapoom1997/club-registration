@@ -37,6 +37,9 @@ type api struct {
 	sessions   *auth.Sessions
 	trustProxy bool
 	queue      config.Queue
+	// now is the app clock: a round's status in an admin answer is derived from it, as the Node
+	// api derives it from new Date().
+	now func() time.Time
 
 	loginByIP       *ratelimit.Limiter
 	loginByAccount  *ratelimit.Limiter
@@ -54,6 +57,7 @@ func newAPI(opts Options) *api {
 		sessions:        auth.NewSessions(opts.JWTSecret, opts.Now),
 		trustProxy:      opts.TrustProxy,
 		queue:           opts.Queue,
+		now:             opts.Now,
 		loginByIP:       ratelimit.New(loginAttemptsPerIP, loginIPWindow, opts.Now),
 		loginByAccount:  ratelimit.New(loginAttemptsPerAccount, loginAccountWindow, opts.Now),
 		passwordChanges: ratelimit.New(passwordChangesPerUser, passwordChangeWindow, opts.Now),
